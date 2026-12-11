@@ -3,6 +3,7 @@ import type {
   DateKey,
   MonthlyStats,
   MutualRestSummary,
+  ResolvedSeasonTheme,
   ShiftType,
 } from '../models/types';
 import {
@@ -14,6 +15,7 @@ import {
   pad2,
   parseDateKey,
 } from './schedule-engine';
+import { SEASON_PALETTES } from './season-theme';
 
 export type MutualPosterTheme = 'meadow_calendar' | 'pixel_journal';
 
@@ -26,6 +28,7 @@ export interface MonthlyPosterPayload {
   cells: CalendarCell[];
   shifts: ShiftType[];
   stats: MonthlyStats;
+  seasonTheme?: ResolvedSeasonTheme;
 }
 
 export interface MutualRestPosterPayload {
@@ -39,6 +42,7 @@ export interface MutualRestPosterPayload {
   weekStartsOn?: 0 | 1;
   todayKey?: DateKey;
   summary: MutualRestSummary;
+  seasonTheme?: ResolvedSeasonTheme;
 }
 
 export type PosterPayload = MonthlyPosterPayload | MutualRestPosterPayload;
@@ -82,6 +86,80 @@ function fillRoundRect(
   }
 }
 
+function drawSeasonalMeadowSky(
+  ctx: WechatMiniprogram.CanvasRenderingContext2D,
+  width: number,
+  season: ResolvedSeasonTheme
+): void {
+  const p = SEASON_PALETTES[season];
+  const [s0, s1, s2, s3, s4] = p.skyBands;
+  ctx.fillStyle = s0; ctx.fillRect(0, 0, width, 56);
+  ctx.fillStyle = s1; ctx.fillRect(0, 56, width, 46);
+  ctx.fillStyle = s2; ctx.fillRect(0, 102, width, 42);
+  ctx.fillStyle = s3; ctx.fillRect(0, 136, width, 22);
+  ctx.fillStyle = s4; ctx.fillRect(0, 154, width, 18);
+  ctx.fillStyle = p.borderColor; ctx.fillRect(0, 170, width, 5);
+
+  const cloudShade = season === 'spring' ? '#F7DCE6' : season === 'autumn' ? '#F0D7B9' : season === 'winter' ? '#D8E8F4' : '#EAF5F2';
+  const drawPxCloud = (x: number, y: number, w: number) => {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + 12, y, w - 24, 10);
+    ctx.fillRect(x + 4, y + 10, w - 8, 12);
+    ctx.fillStyle = cloudShade;
+    ctx.fillRect(x, y + 22, w, 8);
+  };
+  drawPxCloud(54, 20, 94);
+  drawPxCloud(320, 28, 80);
+  drawPxCloud(556, 18, 104);
+
+  const drawSeasonalTree = (tx: number, ty: number) => {
+    if (p.treeStyle === 'sakura' || p.treeStyle === 'maple') {
+      const c1 = p.treeStyle === 'sakura' ? '#E07494' : '#B83F2B';
+      const c2 = p.treeStyle === 'sakura' ? '#F5A3BC' : '#E0623A';
+      const c3 = p.treeStyle === 'sakura' ? '#FFD4E2' : '#F49D52';
+      ctx.fillStyle = '#6E4A3A';
+      ctx.fillRect(tx - 6, ty + 48, 12, 22);
+      ctx.fillStyle = c1;
+      ctx.fillRect(tx - 28, ty + 16, 56, 34);
+      ctx.fillRect(tx - 34, ty + 24, 68, 20);
+      ctx.fillStyle = c2;
+      ctx.fillRect(tx - 20, ty + 6, 40, 20);
+      ctx.fillStyle = c3;
+      ctx.fillRect(tx - 12, ty + 10, 20, 10);
+    } else if (p.treeStyle === 'snow_pine') {
+      const tiers = [12, 24, 36, 28, 42, 54];
+      tiers.forEach((w, idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#619288' : '#4D7B73';
+        ctx.fillRect(tx - w / 2, ty + idx * 10, w, 10);
+        if (idx % 2 === 0) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(tx - w / 2, ty + idx * 10, w, 5);
+        }
+      });
+      ctx.fillStyle = '#6C5447';
+      ctx.fillRect(tx - 6, ty + 60, 12, 16);
+    } else {
+      const tiers = [12, 24, 36, 28, 42, 54];
+      tiers.forEach((w, idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#5F965A' : '#4E824B';
+        ctx.fillRect(tx - w / 2, ty + idx * 10, w, 10);
+      });
+      ctx.fillStyle = '#7A543E';
+      ctx.fillRect(tx - 6, ty + 60, 12, 16);
+    }
+  };
+  drawSeasonalTree(44, 96);
+  drawSeasonalTree(704, 94);
+
+  // Seasonal floating particles (petals / leaves / snowflakes)
+  if (season === 'spring' || season === 'autumn' || season === 'winter') {
+    const particleColor = season === 'spring' ? '#F5A3BC' : season === 'autumn' ? '#E0623A' : '#FFFFFF';
+    const coords = [[164, 52], [248, 36], [420, 56], [492, 34], [612, 62]];
+    ctx.fillStyle = particleColor;
+    coords.forEach(([px, py]) => ctx.fillRect(px, py, 7, 7));
+  }
+}
+
 function getMutualCalendarRowCount(year: number, month: number, weekStartsOn: 0 | 1): number {
   const firstWeekday = getWeekdayIndex(formatDateKey(year, month, 1));
   const leadingDays = weekStartsOn === 1 ? (firstWeekday + 6) % 7 : firstWeekday;
@@ -118,7 +196,7 @@ export function getPosterLogicalSize(payload: PosterPayload): { width: number; h
 }
 
 /**
- * 绘制高颜值日系清新月度班表海报
+ * 绘制高颜值星露谷四季像素排班海报
  */
 export function renderPosterToCanvas(
   ctx: WechatMiniprogram.CanvasRenderingContext2D,
@@ -136,49 +214,13 @@ function drawMonthlyPoster(
   data: MonthlyPosterPayload
 ): void {
   const { width, height } = getPosterLogicalSize(data);
+  const season: ResolvedSeasonTheme = data.seasonTheme || 'summer';
+  const sp = SEASON_PALETTES[season];
 
-  // 1. 星露谷暖羊皮纸底色 + 顶部 16-bit 像素晴空草地松林背景
-  ctx.fillStyle = '#FDF7EB';
+  // 1. 对应季节羊皮纸底色 + 顶部 16-bit 像素四季天幕
+  ctx.fillStyle = sp.pageBg;
   ctx.fillRect(0, 0, width, height);
-
-  // 分层像素天空带
-  ctx.fillStyle = '#CFE8EE';
-  ctx.fillRect(0, 0, width, 54);
-  ctx.fillStyle = '#DCEEEB';
-  ctx.fillRect(0, 54, width, 46);
-  ctx.fillStyle = '#E8F2E6';
-  ctx.fillRect(0, 100, width, 42);
-  ctx.fillStyle = '#A8D08D';
-  ctx.fillRect(0, 134, width, 24);
-  ctx.fillStyle = '#7BB063';
-  ctx.fillRect(0, 152, width, 18);
-  ctx.fillStyle = '#5B4636';
-  ctx.fillRect(0, 170, width, 5);
-
-  // 像素白云
-  const drawPxCloud = (x: number, y: number, w: number) => {
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(x + 12, y, w - 24, 10);
-    ctx.fillRect(x + 4, y + 10, w - 8, 12);
-    ctx.fillStyle = '#EAF5F2';
-    ctx.fillRect(x, y + 22, w, 8);
-  };
-  drawPxCloud(60, 22, 92);
-  drawPxCloud(310, 32, 76);
-  drawPxCloud(540, 20, 104);
-
-  // 像素松树
-  const drawPxPine = (tx: number, ty: number) => {
-    const tiers = [12, 24, 36, 28, 42, 54];
-    tiers.forEach((w, idx) => {
-      ctx.fillStyle = idx % 2 === 0 ? '#5F965A' : '#4E824B';
-      ctx.fillRect(tx - w / 2, ty + idx * 10, w, 10);
-    });
-    ctx.fillStyle = '#7A543E';
-    ctx.fillRect(tx - 6, ty + 60, 12, 16);
-  };
-  drawPxPine(44, 96);
-  drawPxPine(704, 94);
+  drawSeasonalMeadowSky(ctx, width, season);
 
   // 2. 顶部像素白框标题胶囊
   fillRoundRect(ctx, 40, 74, 240, 58, 12, '#FFFDF8', '#5B4636', 3.5);
@@ -401,44 +443,17 @@ function drawMutualMeadowCalendarPoster(
   const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
   const weekStartsOn: 0 | 1 = data.weekStartsOn === 0 ? 0 : 1;
   const todayKey = data.todayKey || getTodayKey();
+  const season: ResolvedSeasonTheme = data.seasonTheme || 'summer';
+  const sp = SEASON_PALETTES[season];
 
-  // 1. 羊皮纸底色 + 顶部 16-bit 像素晴空松林天幕
-  ctx.fillStyle = '#FDF7EB';
+  // 1. 季节羊皮纸底色 + 顶部 16-bit 像素四季天幕
+  ctx.fillStyle = sp.pageBg;
   ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = '#CFE8EE'; ctx.fillRect(0, 0, width, 56);
-  ctx.fillStyle = '#DCEEEB'; ctx.fillRect(0, 56, width, 46);
-  ctx.fillStyle = '#E8F2E6'; ctx.fillRect(0, 102, width, 42);
-  ctx.fillStyle = '#A8D08D'; ctx.fillRect(0, 136, width, 24);
-  ctx.fillStyle = '#7BB063'; ctx.fillRect(0, 154, width, 18);
-  ctx.fillStyle = '#5B4636'; ctx.fillRect(0, 172, width, 5);
-
-  const drawCloud = (x: number, y: number, w: number) => {
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(x + 12, y, w - 24, 10);
-    ctx.fillRect(x + 4, y + 10, w - 8, 12);
-    ctx.fillStyle = '#EAF5F2';
-    ctx.fillRect(x, y + 22, w, 8);
-  };
-  drawCloud(52, 20, 96);
-  drawCloud(326, 28, 82);
-  drawCloud(568, 18, 102);
-
-  const drawPine = (tx: number, ty: number) => {
-    const tiers = [12, 24, 36, 28, 42, 54];
-    tiers.forEach((w, idx) => {
-      ctx.fillStyle = idx % 2 === 0 ? '#5F965A' : '#4E824B';
-      ctx.fillRect(tx - w / 2, ty + idx * 10, w, 10);
-    });
-    ctx.fillStyle = '#7A543E';
-    ctx.fillRect(tx - 6, ty + 60, 12, 16);
-  };
-  drawPine(44, 98);
-  drawPine(706, 96);
+  drawSeasonalMeadowSky(ctx, width, season);
 
   // 2. 顶部双人像素铭牌
   fillRoundRect(ctx, 132 + 5, 58 + 5, 486, 84, 16, 'rgba(91, 70, 54, 0.22)');
-  fillRoundRect(ctx, 132, 58, 486, 84, 16, '#FFFDF8', '#5B4636', 4);
+  fillRoundRect(ctx, 132, 58, 486, 84, 16, sp.cardBg, sp.borderColor, 4);
   ctx.fillStyle = '#3D2E24';
   ctx.font = `bold 31px ${fontFamily}`;
   ctx.textAlign = 'center';
@@ -637,9 +652,11 @@ function drawMutualPixelJournalPoster(
 ): void {
   const { width, height } = getPosterLogicalSize({ ...data, theme: 'pixel_journal' });
   const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+  const season: ResolvedSeasonTheme = data.seasonTheme || 'summer';
+  const sp = SEASON_PALETTES[season];
 
-  // 1. 暖木桌面底色 + 活页手账本主体
-  ctx.fillStyle = '#F6ECDA';
+  // 1. 季节手账桌面底色 + 活页手账本主体
+  ctx.fillStyle = sp.journalDeskBg;
   ctx.fillRect(0, 0, width, height);
 
   const bx = 36;
@@ -647,11 +664,11 @@ function drawMutualPixelJournalPoster(
   const bw = width - 72;
   const bh = height - 108;
 
-  fillRoundRect(ctx, bx + 7, by + 7, bw, bh, 20, '#D7C2A3');
-  fillRoundRect(ctx, bx, by, bw, bh, 20, '#FFFDF8', '#5B4636', 4.5);
+  fillRoundRect(ctx, bx + 7, by + 7, bw, bh, 20, sp.shadowColor);
+  fillRoundRect(ctx, bx, by, bw, bh, 20, sp.cardBg, sp.borderColor, 4.5);
 
   // 方格手账底纹
-  ctx.strokeStyle = 'rgba(222, 205, 181, 0.38)';
+  ctx.strokeStyle = 'rgba(200, 185, 165, 0.34)';
   ctx.lineWidth = 1;
   for (let gx = bx + 28; gx < bx + bw; gx += 28) {
     ctx.beginPath();
@@ -669,18 +686,18 @@ function drawMutualPixelJournalPoster(
   // 顶部 8 枚金色活页环
   for (let i = 0; i < 8; i++) {
     const rx = bx + 60 + i * 80;
-    ctx.fillStyle = '#DFCEB4';
+    ctx.fillStyle = sp.shadowColor;
     ctx.beginPath();
     ctx.arc(rx, by + 26, 10, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#5B4636';
+    ctx.strokeStyle = sp.borderColor;
     ctx.lineWidth = 2.5;
     ctx.stroke();
-    fillRoundRect(ctx, rx - 6, by - 22, 12, 48, 6, '#F5BA54', '#5B4636', 3);
+    fillRoundRect(ctx, rx - 6, by - 22, 12, 48, 6, '#F5BA54', sp.borderColor, 3);
   }
 
-  // 2. 蜜桃色和纸胶带标题栏
-  fillRoundRect(ctx, 92, by + 64, width - 184, 62, 12, '#FFE6D8', '#5B4636', 3.5);
+  // 2. 季节和纸胶带标题栏
+  fillRoundRect(ctx, 92, by + 64, width - 184, 62, 12, sp.journalTapeBg, sp.borderColor, 3.5);
   ctx.fillStyle = '#3D2E24';
   ctx.font = `bold 30px ${fontFamily}`;
   ctx.textAlign = 'center';
@@ -691,8 +708,8 @@ function drawMutualPixelJournalPoster(
     by + 95
   );
 
-  // 3. 薄荷绿便签倒计时条
-  fillRoundRect(ctx, bx + 30, by + 148, bw - 60, 100, 16, '#E9F6E4', '#5B4636', 3.5);
+  // 3. 季节便签倒计时条
+  fillRoundRect(ctx, bx + 30, by + 148, bw - 60, 100, 16, sp.journalStickyBg, sp.borderColor, 3.5);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const next = data.summary.nextRestDay;

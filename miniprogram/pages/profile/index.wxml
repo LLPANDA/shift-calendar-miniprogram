@@ -1,7 +1,7 @@
-<view class="page-container">
-  <nav-header title="我的" />
+<view class="page-container theme-{{seasonTheme}}">
+  <nav-header title="我的" theme="{{seasonTheme}}" />
 
-  <!-- 个人称呼与架构状态卡片 -->
+  <!-- 个人称呼与同步状态卡片 -->
   <view class="soft-card profile-hero">
     <view class="profile-left" bindtap="onEditUserName">
       <view class="avatar-circle">🌿</view>
@@ -10,7 +10,69 @@
           <text class="profile-name">{{settings.userName}}</text>
           <text class="edit-tag">改称呼</text>
         </view>
-        <text class="profile-sub">本地极速存储 · 已预留微信云同步接口</text>
+        <text class="profile-sub">{{driverName === 'cloudbase' ? '微信云开发自动同步中 · 离线可用' : '本地极速存储 · 支持随时开启微信云同步'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 星露谷四季像素主题皮肤 -->
+  <view class="soft-card module-card">
+    <view class="section-header">
+      <text class="section-title">四季像素主题皮肤</text>
+      <text class="section-sub">随季节变换</text>
+    </view>
+
+    <view class="theme-grid">
+      <view
+        wx:for="{{themeOptions}}"
+        wx:key="id"
+        class="theme-card {{(settings.themeMode || 'auto') === item.id ? 'is-picked' : ''}}"
+        style="background: {{item.swatchBg}};"
+        data-mode="{{item.id}}"
+        bindtap="onSelectThemeMode"
+      >
+        <text class="theme-emoji">{{item.emoji}}</text>
+        <text class="theme-name">{{item.shortName}}</text>
+        <view class="theme-bar" style="background: {{item.swatchAccent}};"></view>
+      </view>
+    </view>
+    <text class="theme-status-tip">{{seasonStatusDesc}}</text>
+  </view>
+
+  <!-- 微信云开发（CloudBase）自动同步 -->
+  <view class="soft-card module-card">
+    <view class="section-header">
+      <view class="cloud-title-wrap">
+        <text class="section-title">微信云开发自动同步</text>
+        <text class="cloud-badge is-{{cloudBadgeTone}}">{{cloudBadgeText}}</text>
+      </view>
+      <text class="cloud-guide-link" bindtap="onShowCloudGuide">配置指引 ›</text>
+    </view>
+
+    <view class="pref-row" bindtap="onToggleCloudSync">
+      <view class="pref-text">
+        <text class="pref-label">开启 CloudBase 自动同步</text>
+        <text class="pref-desc">修改排班自动备份到云端，换手机不丢数据</text>
+      </view>
+      <view class="mini-switch {{settings.cloudSyncEnabled ? 'is-on' : ''}}">
+        <view class="mini-knob"></view>
+      </view>
+    </view>
+
+    <view class="pref-row is-last" bindtap="onEditCloudEnvId">
+      <view class="pref-text">
+        <text class="pref-label">云开发环境 ID</text>
+        <text class="pref-desc">{{cloudEnvDisplay}}</text>
+      </view>
+      <text class="row-arrow">修改 ›</text>
+    </view>
+
+    <text wx:if="{{cloudLastError}}" class="cloud-err-tip">⚠️ {{cloudLastError}}</text>
+
+    <view class="cloud-actions">
+      <view class="btn-brand-soft cloud-btn" bindtap="onSyncCloudNow">☁️ 立即同步</view>
+      <view class="btn-soft cloud-btn" bindtap="onShareMyCloudCode">
+        {{settings.cloudShareCode ? '同步码 ' + settings.cloudShareCode : '生成亲友同步码'}}
       </view>
     </view>
   </view>

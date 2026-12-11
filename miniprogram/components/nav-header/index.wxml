@@ -1,8 +1,11 @@
 <view class="nav-wrapper">
-  <view class="nav-fixed" style="padding-top: {{statusBarHeight}}px;">
-    <image class="nav-meadow-bg" src="/assets/pixel-meadow.png" mode="aspectFill" />
+  <view
+    class="nav-fixed"
+    style="padding-top: {{statusBarHeight}}px; background: {{navBgColor}}; border-bottom-color: {{borderColor}};"
+  >
+    <image class="nav-meadow-bg" src="{{bannerSrc}}" mode="aspectFill" />
     <view class="nav-bar" style="height: {{navBarHeight}}px; padding-right: {{rightSpace}}px;">
-      <view class="nav-title-pill">
+      <view class="nav-title-pill" style="border-color: {{borderColor}};">
         <text class="nav-title">{{title}}</text>
         <text wx:if="{{subtitle}}" class="nav-subtitle">{{subtitle}}</text>
       </view>

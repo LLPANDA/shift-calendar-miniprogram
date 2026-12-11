@@ -1,3 +1,4 @@
+import { getCloudSyncService } from './services/cloud-sync';
 import { getScheduleRepository } from './services/schedule-repository';
 
 export interface AppGlobalData {
@@ -19,8 +20,16 @@ App<{ globalData: AppGlobalData }>({
 
   onLaunch(options?: { query?: Record<string, string | undefined> }) {
     this.initNavigationMetrics();
-    // Ensure default shifts and initial state exist in storage
-    getScheduleRepository().bootstrap();
+    const repo = getScheduleRepository();
+    const cloudSync = getCloudSyncService();
+    repo.bootstrap();
+    repo.setAfterSaveListener(() => {
+      cloudSync.scheduleAutoPush(repo);
+    });
+
+    if (cloudSync.isReadyToSync(repo)) {
+      cloudSync.syncNow(repo).catch(() => {});
+    }
 
     if (options && options.query && options.query.share) {
       this.globalData.pendingSharePayload = decodeURIComponent(options.query.share);

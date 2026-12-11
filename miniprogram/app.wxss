@@ -15,18 +15,23 @@ page {
   --pixel-border: #5B4636;
   --pixel-shadow: #DFCEB4;
 
-  --brand: #63B055;
-  --brand-dark: #4A8F3D;
+  --brand: #67B458;
+  --brand-dark: #4C9140;
   --brand-soft: #E9F6E4;
   --brand-border: #8CC97E;
+  --nav-sky: #CFE8EE;
+  --weekday-bg: #FAF1E2;
+  --weekend-pill: #EE8567;
+  --selected-bg: #EAF6E4;
+  --selected-border: #4EA354;
 
   --coral: #EE8264;
   --coral-soft: #FFF0E8;
   --coral-border: #F5B8A5;
 
   --border-subtle: #E8D9C1;
-  --shadow-card: 6rpx 6rpx 0 #DFCEB4;
-  --shadow-float: 0 -4rpx 0 #DFCEB4;
+  --shadow-card: 6rpx 6rpx 0 var(--pixel-shadow);
+  --shadow-float: 0 -4rpx 0 var(--pixel-shadow);
 
   --radius-xl: 16rpx;
   --radius-lg: 14rpx;
@@ -41,6 +46,90 @@ page {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   box-sizing: border-box;
+}
+
+/* 🌸 春樱牧场 */
+.theme-spring {
+  --bg-page: #FDF5F7;
+  --bg-card: #FFFDFB;
+  --bg-soft: #FAE9EE;
+  --ink-primary: #442C34;
+  --ink-secondary: #866671;
+  --pixel-border: #6B4552;
+  --pixel-shadow: #E8CFD7;
+  --brand: #E87C99;
+  --brand-dark: #C95B7A;
+  --brand-soft: #FDECF1;
+  --brand-border: #F2A8BC;
+  --nav-sky: #FADCE7;
+  --weekday-bg: #FCF0F3;
+  --weekend-pill: #E86F8A;
+  --selected-bg: #FDEEF3;
+  --selected-border: #E06C88;
+  background-color: var(--bg-page);
+}
+
+/* 🌲 夏牧晴空（经典星露谷绿） */
+.theme-summer {
+  --bg-page: #FDF7EB;
+  --bg-card: #FFFDF8;
+  --bg-soft: #F5EBD8;
+  --ink-primary: #3D2E24;
+  --ink-secondary: #7E6A58;
+  --pixel-border: #5B4636;
+  --pixel-shadow: #DFCEB4;
+  --brand: #67B458;
+  --brand-dark: #4C9140;
+  --brand-soft: #E9F6E4;
+  --brand-border: #8CC97E;
+  --nav-sky: #CFE8EE;
+  --weekday-bg: #FAF1E2;
+  --weekend-pill: #EE8567;
+  --selected-bg: #EAF6E4;
+  --selected-border: #4EA354;
+  background-color: var(--bg-page);
+}
+
+/* 🍁 秋枫丰收 */
+.theme-autumn {
+  --bg-page: #FCF4E6;
+  --bg-card: #FFFDF7;
+  --bg-soft: #F5E5CD;
+  --ink-primary: #422A1B;
+  --ink-secondary: #86634A;
+  --pixel-border: #5E3C26;
+  --pixel-shadow: #E2C8A8;
+  --brand: #DF7B3C;
+  --brand-dark: #B85A22;
+  --brand-soft: #FCEEE2;
+  --brand-border: #F0AD7E;
+  --nav-sky: #F4D4B0;
+  --weekday-bg: #F9EBD6;
+  --weekend-pill: #D95F38;
+  --selected-bg: #FDF1E4;
+  --selected-border: #D97132;
+  background-color: var(--bg-page);
+}
+
+/* ❄️ 冬雪松林 */
+.theme-winter {
+  --bg-page: #F2F7FB;
+  --bg-card: #FCFDFE;
+  --bg-soft: #E3EEF6;
+  --ink-primary: #273847;
+  --ink-secondary: #627B91;
+  --pixel-border: #3D5266;
+  --pixel-shadow: #CAD9E6;
+  --brand: #5A9AC8;
+  --brand-dark: #3F7BA8;
+  --brand-soft: #E6F2FA;
+  --brand-border: #94C0E0;
+  --nav-sky: #C8DFEF;
+  --weekday-bg: #E9F2F8;
+  --weekend-pill: #6C8EC2;
+  --selected-bg: #E8F3FB;
+  --selected-border: #4B8EC2;
+  background-color: var(--bg-page);
 }
 
 view, text, scroll-view, input, textarea, button {
@@ -63,6 +152,7 @@ button::after {
 
 .page-container {
   min-height: 100vh;
+  background-color: var(--bg-page);
   padding: 0 26rpx calc(176rpx + env(safe-area-inset-bottom));
 }
 
@@ -94,7 +184,7 @@ button::after {
   color: var(--ink-secondary);
 }
 
-/* 16-bit 立体像素按钮 */
+/* 16-bit 立体像素按钮（自动响应四季主题主色） */
 .btn-primary {
   display: flex;
   align-items: center;
@@ -102,17 +192,17 @@ button::after {
   height: 84rpx;
   padding: 0 34rpx;
   border-radius: 14rpx;
-  background: #67B458;
+  background: var(--brand);
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 700;
   border: 4rpx solid var(--pixel-border);
-  box-shadow: inset 0 -6rpx 0 #4C9140, 4rpx 4rpx 0 var(--pixel-shadow);
+  box-shadow: inset 0 -6rpx 0 var(--brand-dark), 4rpx 4rpx 0 var(--pixel-shadow);
 }
 
 .btn-primary:active {
   transform: translate(2rpx, 2rpx);
-  box-shadow: inset 0 -2rpx 0 #4C9140, 2rpx 2rpx 0 var(--pixel-shadow);
+  box-shadow: inset 0 -2rpx 0 var(--brand-dark), 2rpx 2rpx 0 var(--pixel-shadow);
 }
 
 .btn-soft {
@@ -122,10 +212,10 @@ button::after {
   height: 76rpx;
   padding: 0 26rpx;
   border-radius: 14rpx;
-  background: #FFFDF8;
+  background: var(--bg-card);
   color: var(--ink-primary);
   border: 3rpx solid var(--pixel-border);
-  box-shadow: inset 0 -4rpx 0 #EBDDC6, 4rpx 4rpx 0 var(--pixel-shadow);
+  box-shadow: inset 0 -4rpx 0 var(--pixel-shadow), 4rpx 4rpx 0 var(--pixel-shadow);
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -156,10 +246,10 @@ button::after {
   height: 76rpx;
   padding: 0 26rpx;
   border-radius: 14rpx;
-  background: #E9F6E4;
-  color: #3D7B32;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
   border: 3rpx solid var(--pixel-border);
-  box-shadow: inset 0 -4rpx 0 #C6E6BD, 4rpx 4rpx 0 var(--pixel-shadow);
+  box-shadow: inset 0 -4rpx 0 var(--brand-border), 4rpx 4rpx 0 var(--pixel-shadow);
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -181,7 +271,7 @@ button::after {
 .sheet-panel {
   width: 100%;
   max-height: 84vh;
-  background: #FDF7EB;
+  background: var(--bg-page);
   border-radius: 26rpx 26rpx 0 0;
   border-top: 5rpx solid var(--pixel-border);
   padding: 20rpx 30rpx calc(44rpx + env(safe-area-inset-bottom));

@@ -1,3 +1,5 @@
+import type { ResolvedSeasonTheme } from '../models/types';
+
 interface TabItem {
   pagePath: string;
   text: string;
@@ -8,6 +10,7 @@ Component({
   data: {
     selected: 0,
     hidden: false,
+    theme: 'summer' as ResolvedSeasonTheme,
     list: [
       { pagePath: '/pages/calendar/index', text: '日历', key: 'calendar' },
       { pagePath: '/pages/insights/index', text: '共休与统计', key: 'insights' },

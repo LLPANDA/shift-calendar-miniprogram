@@ -1,7 +1,7 @@
-<view class="cal-page">
-  <!-- 顶部星露谷像素草地松林天幕 -->
+<view class="cal-page theme-{{seasonTheme}}">
+  <!-- 顶部星露谷四季像素天幕 -->
   <view class="pixel-meadow-header" style="padding-top: {{statusBarHeight + navBarHeight}}px;">
-    <image class="meadow-bg-img" src="/assets/pixel-meadow.png" mode="aspectFill" />
+    <image class="meadow-bg-img" src="{{seasonBanner}}" mode="aspectFill" />
 
     <view class="meadow-controls">
       <view class="ym-group">

@@ -1,4 +1,4 @@
-<view wx:if="{{!hidden}}" class="tabbar-outer">
+<view wx:if="{{!hidden}}" class="tabbar-outer is-{{theme}}">
   <view class="tabbar-bar">
     <view
       wx:for="{{list}}"

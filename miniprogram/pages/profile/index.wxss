@@ -58,6 +58,120 @@
   margin-top: 22rpx;
 }
 
+/* 星露谷四季像素主题皮肤选择器 */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10rpx;
+}
+
+.theme-card {
+  border-radius: 14rpx;
+  border: 3rpx solid var(--pixel-shadow);
+  padding: 14rpx 6rpx 10rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.theme-card.is-picked {
+  border-color: var(--pixel-border);
+  box-shadow: 0 0 0 4rpx #F5BA54, 3rpx 3rpx 0 var(--pixel-shadow);
+  transform: translateY(-2rpx);
+}
+
+.theme-emoji {
+  font-size: 32rpx;
+  line-height: 1.1;
+}
+
+.theme-name {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #3D2E24;
+}
+
+.theme-bar {
+  width: 38rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+}
+
+.theme-status-tip {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: var(--ink-secondary);
+}
+
+/* 微信云开发同步卡片 */
+.cloud-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.cloud-badge {
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.cloud-badge.is-muted {
+  background: #EFE7D8;
+  color: #7E6A58;
+}
+
+.cloud-badge.is-ok {
+  background: #E9F6E4;
+  color: #3D7B32;
+}
+
+.cloud-badge.is-info {
+  background: #E6F2FA;
+  color: #3F7BA8;
+}
+
+.cloud-badge.is-warn {
+  background: #FFF3DC;
+  color: #B36E1E;
+}
+
+.cloud-badge.is-err {
+  background: #FFEAE3;
+  color: #B94833;
+}
+
+.cloud-guide-link {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: var(--brand-dark);
+  flex-shrink: 0;
+}
+
+.cloud-err-tip {
+  display: block;
+  margin-top: 12rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 10rpx;
+  background: #FFEAE3;
+  color: #B94833;
+  font-size: 21rpx;
+}
+
+.cloud-actions {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.cloud-btn {
+  flex: 1;
+}
+
 .mini-add-btn {
   padding: 8rpx 20rpx;
   border-radius: 999rpx;

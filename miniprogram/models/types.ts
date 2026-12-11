@@ -44,6 +44,9 @@ export interface DayEntry {
   updatedAt: number;
 }
 
+export type SeasonThemeMode = 'auto' | 'spring' | 'summer' | 'autumn' | 'winter';
+export type ResolvedSeasonTheme = 'spring' | 'summer' | 'autumn' | 'winter';
+
 export interface PartnerProfile {
   id: string;
   name: string;                         // 称呼，如 "伴侣"、"小夏"
@@ -53,14 +56,19 @@ export interface PartnerProfile {
   cycleRules: CycleRule[];              // 对方的周期规则
   overrides: Record<DateKey, string | null>; // 对方的单日覆盖班次
   updatedAt: number;
-  source: 'manual' | 'shared';          // 手动维护或通过微信卡片导入
+  source: 'manual' | 'shared';          // 手动维护或通过微信卡片/云端同步导入
+  cloudShareCode?: string;              // 若绑定了对方 6 位云同步码，可自动拉取最新班表
 }
 
 export interface UserSettings {
   userName: string;           // 我的称呼（用于分享和共休卡片）
   weekStartsOn: 0 | 1;        // 1 = 周一（默认），0 = 周日
-  showLunarInCell: boolean;   // 是否在日历格子内直接显示农历（默认 false，详情卡显示）
+  showLunarInCell: boolean;   // 是否在日历格子内直接显示农历
   showHolidayTag: boolean;    // 是否显示法定节假日/休班角标（默认 true）
+  themeMode?: SeasonThemeMode; // 星露谷四季主题皮肤（auto / spring / summer / autumn / winter）
+  cloudSyncEnabled?: boolean; // 是否开启微信云开发自动同步
+  cloudEnvId?: string;        // 微信云开发环境 ID（留空时回退至 config/cloud.ts 默认值）
+  cloudShareCode?: string;    // 我的 6 位亲友云同步码（仅共享班次不含私密备注）
 }
 
 export interface ScheduleDatabase {

@@ -12,7 +12,17 @@ import {
   encodeShareSchedule,
   resolveShiftForDate,
 } from '../miniprogram/services/schedule-engine.ts';
+import {
+  buildPublicShareSnapshot,
+  generateShareCode,
+  normalizeShareCode,
+} from '../miniprogram/services/cloud-sync.ts';
 import { ScheduleRepository } from '../miniprogram/services/schedule-repository.ts';
+import {
+  getSeasonByMonth,
+  getSeasonPalette,
+  resolveSeasonTheme,
+} from '../miniprogram/services/season-theme.ts';
 import { MemoryStorageAdapter } from '../miniprogram/services/storage-adapter.ts';
 
 test('离线农历与法定节假日准确性校验（2025-2027）', () => {
@@ -197,4 +207,57 @@ test('微信轻分享编码与解码往返测试及链接长度校验', () => {
   assert.equal(friendRepo.getPartners().length, 0);
   assert.equal(friendRepo.importBackupJson(backup), true);
   assert.equal(friendRepo.getPartners().length, 1);
+});
+
+test('星露谷四季主题自动切换与调色板校验', () => {
+  assert.equal(getSeasonByMonth(3), 'spring');
+  assert.equal(getSeasonByMonth(5), 'spring');
+  assert.equal(getSeasonByMonth(7), 'summer');
+  assert.equal(getSeasonByMonth(10), 'autumn');
+  assert.equal(getSeasonByMonth(12), 'winter');
+  assert.equal(getSeasonByMonth(1), 'winter');
+
+  assert.equal(resolveSeasonTheme('auto', 4), 'spring');
+  assert.equal(resolveSeasonTheme('autumn', 4), 'autumn');
+
+  const winterPalette = getSeasonPalette('auto', 12);
+  assert.equal(winterPalette.id, 'winter');
+  assert.equal(winterPalette.bannerSrc, '/assets/pixel-meadow-winter.png');
+  assert.equal(winterPalette.treeStyle, 'snow_pine');
+});
+
+test('CloudBase 云同步快照脱敏、回放不循环触发与亲友班次同步', () => {
+  const repo = new ScheduleRepository(new MemoryStorageAdapter());
+  repo.bootstrap();
+  repo.updateSettings({
+    userName: '星露',
+    cloudSyncEnabled: true,
+    cloudEnvId: 'cloud1-demo-env',
+  });
+
+  const shifts = repo.getShifts();
+  repo.setDayShift('2026-12-20', shifts[3].id);
+  repo.setDayNote('2026-12-20', '私密约会备注不应泄露');
+
+  const code = generateShareCode(6);
+  assert.equal(code.length, 6);
+  assert.equal(normalizeShareCode(' a7-k9m2 '), 'A7K9M2');
+
+  const publicSnap = buildPublicShareSnapshot(repo.getDatabase(), code);
+  assert.equal(publicSnap.ownerName, '星露');
+  assert.equal(publicSnap.overrides['2026-12-20'], shifts[3].id);
+  assert.equal('dayEntries' in publicSnap, false);
+  assert.equal(JSON.stringify(publicSnap).includes('私密约会备注'), false);
+
+  // 验证应用云端快照时不会触发 onAfterSave 循环，且保留本机云环境配置
+  let saveEvents = 0;
+  repo.setAfterSaveListener(() => { saveEvents++; });
+  const remoteDb = JSON.parse(JSON.stringify(repo.getDatabase()));
+  remoteDb.settings.userName = '云端更新称呼';
+  remoteDb.settings.cloudEnvId = '';
+  repo.applyCloudSnapshot(remoteDb);
+
+  assert.equal(saveEvents, 0);
+  assert.equal(repo.getSettings().userName, '云端更新称呼');
+  assert.equal(repo.getSettings().cloudEnvId, 'cloud1-demo-env');
 });

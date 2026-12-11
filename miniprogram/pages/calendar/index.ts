@@ -1,7 +1,14 @@
-import { AppGlobalData } from '../../app';
-import type { CalendarCell, ColorTheme, DateKey, ShiftStatItem, ShiftType } from '../../models/types';
+import type { AppGlobalData } from '../../app';
+import type {
+  CalendarCell,
+  ColorTheme,
+  DateKey,
+  ResolvedSeasonTheme,
+  ShiftStatItem,
+  ShiftType,
+} from '../../models/types';
 import { getColorById } from '../../services/palette';
-import { PosterPayload } from '../../services/poster-renderer';
+import type { PosterPayload } from '../../services/poster-renderer';
 import {
   buildMonthGrid,
   computeMonthlyStats,
@@ -13,6 +20,7 @@ import {
   parseDateKey,
 } from '../../services/schedule-engine';
 import { getScheduleRepository } from '../../services/schedule-repository';
+import { getSeasonPalette } from '../../services/season-theme';
 
 interface EnrichedShift extends ShiftType {
   color: ColorTheme;
@@ -42,6 +50,8 @@ Page({
     weekdays: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
     weekStartsOn: 1 as 0 | 1,
     showLunarInCell: true,
+    seasonTheme: 'summer' as ResolvedSeasonTheme,
+    seasonBanner: '/assets/pixel-meadow.png',
     cells: [] as CalendarCell[],
     shifts: [] as EnrichedShift[],
     monthlyBreakdown: [] as ShiftStatItem[],
@@ -61,7 +71,7 @@ Page({
     showDetailModal: false,
     posterPayload: null as PosterPayload | null,
 
-    // 顶部翠绿渐变顶栏对齐胶囊尺寸
+    // 顶部天幕对齐胶囊尺寸
     statusBarHeight: 44,
     navBarHeight: 44,
     rightSpace: 96,
@@ -101,7 +111,7 @@ Page({
     }
   },
 
-  syncTabBarVisibility(forceVisible = false) {
+  syncTabBarVisibility(forceVisible = false, themeOverride?: ResolvedSeasonTheme) {
     const hidden = forceVisible
       ? false
       : !!(
@@ -110,17 +120,16 @@ Page({
           this.data.showYearMonthModal ||
           this.data.showPosterModal
         );
+    const theme = themeOverride || this.data.seasonTheme;
     if (typeof this.getTabBar === 'function') {
       const tabBar = this.getTabBar();
       if (tabBar) {
-        tabBar.setData({ selected: 0, hidden });
+        tabBar.setData({ selected: 0, hidden, theme });
       }
     }
   },
 
   onShow() {
-    this.syncTabBarVisibility();
-
     const app = getApp<{ globalData: AppGlobalData }>();
     if (app && app.globalData && app.globalData.pendingSharePayload) {
       const pending = app.globalData.pendingSharePayload;
@@ -138,6 +147,7 @@ Page({
   refreshCalendar() {
     const db = repo.getDatabase();
     const settings = db.settings;
+    const palette = getSeasonPalette(settings.themeMode);
     const shifts = repo.getShifts();
     const enrichedShifts: EnrichedShift[] = shifts.map((s) => ({
       ...s,
@@ -174,19 +184,24 @@ Page({
 
     const stats = computeMonthlyStats(year, month, shifts, db.cycleRules, db.dayEntries);
 
-    this.setData({
-      weekdays,
-      weekStartsOn: settings.weekStartsOn,
-      showLunarInCell: settings.showLunarInCell,
-      shifts: enrichedShifts,
-      monthlyBreakdown: stats.breakdown,
-      cells,
-      selectedDate: selectedDay.date,
-      selectedDay,
-      noteDraft: selectedDay.note,
-      isTodayVisible,
-      activeBrushShiftId,
-    });
+    this.setData(
+      {
+        weekdays,
+        weekStartsOn: settings.weekStartsOn,
+        showLunarInCell: settings.showLunarInCell,
+        seasonTheme: palette.id,
+        seasonBanner: palette.bannerSrc,
+        shifts: enrichedShifts,
+        monthlyBreakdown: stats.breakdown,
+        cells,
+        selectedDate: selectedDay.date,
+        selectedDay,
+        noteDraft: selectedDay.note,
+        isTodayVisible,
+        activeBrushShiftId,
+      },
+      () => this.syncTabBarVisibility(false, palette.id)
+    );
   },
 
   buildSelectedDayView(cell: CalendarCell): SelectedDayView {
@@ -495,6 +510,7 @@ Page({
       cells,
       shifts,
       stats,
+      seasonTheme: this.data.seasonTheme,
     };
     this.setData(
       {

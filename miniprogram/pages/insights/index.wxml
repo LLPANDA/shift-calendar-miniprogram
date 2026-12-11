@@ -1,5 +1,5 @@
-<view class="page-container">
-  <nav-header title="共休与统计" />
+<view class="page-container theme-{{seasonTheme}}">
+  <nav-header title="共休与统计" theme="{{seasonTheme}}" />
 
   <!-- 顶部柔和分段切换 + 月份条 -->
   <view class="top-controls">
@@ -116,7 +116,7 @@
     <view class="poster-cta-card" bindtap="onExportMonthlyPoster">
       <view class="cta-left">
         <text class="cta-title">生成 {{year}}年{{month}}月 精美班表长图</text>
-        <text class="cta-sub">日系马卡龙配色高清卡片，保存相册发给家人</text>
+        <text class="cta-sub">四季像素风高清卡片，保存相册发给家人</text>
       </view>
       <view class="cta-btn">去生成</view>
     </view>
@@ -142,6 +142,10 @@
           <view class="partner-chip is-add" bindtap="onOpenAddPartner">
             <text>+ 添加亲友</text>
           </view>
+
+          <view class="partner-chip is-add" bindtap="onBindCloudPartner">
+            <text>☁️ 云同步码</text>
+          </view>
         </view>
       </scroll-view>
     </view>
@@ -155,6 +159,7 @@
             <text class="hero-rule-sub">{{selectedPartnerRuleSummary}}</text>
           </view>
           <view class="hero-edit-group">
+            <view wx:if="{{selectedPartner.cloudShareCode}}" class="hero-edit-btn" bindtap="onRefreshCloudPartners">☁️刷新</view>
             <view class="hero-edit-btn" bindtap="onOpenEditPartner">编辑</view>
             <view class="hero-edit-btn is-daily" bindtap="onOpenEditPartnerDaily">调日</view>
           </view>

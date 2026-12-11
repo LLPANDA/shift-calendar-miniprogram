@@ -32,6 +32,10 @@ export function createInitialDatabase(): ScheduleDatabase {
       weekStartsOn: 1,
       showLunarInCell: true,
       showHolidayTag: true,
+      themeMode: 'auto',
+      cloudSyncEnabled: false,
+      cloudEnvId: '',
+      cloudShareCode: '',
     },
     updatedAt: Date.now(),
   };
@@ -40,12 +44,21 @@ export function createInitialDatabase(): ScheduleDatabase {
 export class ScheduleRepository {
   private adapter: IStorageAdapter;
   private cache: ScheduleDatabase | null = null;
+  private onAfterSave: ((db: ScheduleDatabase) => void) | null = null;
 
   constructor(adapter: IStorageAdapter) {
     this.adapter = adapter;
   }
 
+  setAfterSaveListener(listener: ((db: ScheduleDatabase) => void) | null): void {
+    this.onAfterSave = listener;
+  }
+
   getDriverName(): string {
+    const settings = this.getSettings();
+    if (settings.cloudSyncEnabled && settings.cloudEnvId) {
+      return 'cloudbase';
+    }
     return this.adapter.driverName;
   }
 
@@ -116,7 +129,7 @@ export class ScheduleRepository {
     }
 
     const fresh = createInitialDatabase();
-    this.save(fresh);
+    this.save(fresh, false);
     return fresh;
   }
 
@@ -127,10 +140,39 @@ export class ScheduleRepository {
     return this.cache;
   }
 
-  private save(db: ScheduleDatabase): void {
+  /**
+   * 应用来自微信云开发的最新快照（不重新触发自动上传，保留当前设备的云开关与环境ID）
+   */
+  applyCloudSnapshot(remote: ScheduleDatabase): void {
+    if (!remote || !Array.isArray(remote.shifts) || remote.shifts.length === 0) return;
+    const localSettings = this.getSettings();
+    const initial = createInitialDatabase();
+    const merged: ScheduleDatabase = {
+      ...initial,
+      ...remote,
+      settings: {
+        ...initial.settings,
+        ...(remote.settings || {}),
+        cloudSyncEnabled: localSettings.cloudSyncEnabled,
+        cloudEnvId: localSettings.cloudEnvId || (remote.settings && remote.settings.cloudEnvId) || '',
+      },
+      dayEntries: remote.dayEntries || {},
+      cycleRules: remote.cycleRules || [],
+      partners: remote.partners || [],
+      updatedAt: remote.updatedAt || Date.now(),
+    };
+    this.syncManualPartnersShifts(merged);
+    this.cache = merged;
+    this.adapter.set(STORAGE_KEY, merged);
+  }
+
+  private save(db: ScheduleDatabase, notifyCloud = true): void {
     db.updatedAt = Date.now();
     this.cache = db;
     this.adapter.set(STORAGE_KEY, db);
+    if (notifyCloud && this.onAfterSave) {
+      this.onAfterSave(db);
+    }
   }
 
   /* ==================== 班次管理 ==================== */

@@ -7,8 +7,10 @@ import type {
   MutualRestDay,
   MutualRestSummary,
   PartnerProfile,
+  ResolvedSeasonTheme,
   ShiftType,
 } from '../../models/types';
+import { getCloudSyncService } from '../../services/cloud-sync';
 import { getColorById, PARTNER_EMOJIS } from '../../services/palette';
 import type { PosterPayload } from '../../services/poster-renderer';
 import {
@@ -26,8 +28,10 @@ import {
   resolveShiftForDate,
 } from '../../services/schedule-engine';
 import { getScheduleRepository } from '../../services/schedule-repository';
+import { getSeasonPalette } from '../../services/season-theme';
 
 const repo = getScheduleRepository();
+const cloudSync = getCloudSyncService();
 
 interface PartnerPresetOption {
   id: string;
@@ -205,6 +209,7 @@ Page({
     year: 2026,
     month: 12,
     userName: '我',
+    seasonTheme: 'summer' as ResolvedSeasonTheme,
 
     // 月度统计数据
     stats: null as MonthlyStats | null,
@@ -257,7 +262,7 @@ Page({
     }
   },
 
-  syncTabBarVisibility(forceVisible = false) {
+  syncTabBarVisibility(forceVisible = false, themeOverride?: ResolvedSeasonTheme) {
     const hidden = forceVisible
       ? false
       : !!(
@@ -265,17 +270,26 @@ Page({
           this.data.showYearMonthModal ||
           this.data.showPosterModal
         );
+    const theme = themeOverride || this.data.seasonTheme;
     if (typeof this.getTabBar === 'function') {
       const tabBar = this.getTabBar();
       if (tabBar) {
-        tabBar.setData({ selected: 1, hidden });
+        tabBar.setData({ selected: 1, hidden, theme });
       }
     }
   },
 
   onShow() {
-    this.syncTabBarVisibility();
     this.refreshData();
+
+    // 若存在绑定云同步码的亲友且云开发已配置，静默拉取对方最新排班
+    if (cloudSync.isReadyToSync(repo)) {
+      cloudSync.refreshCloudPartners(repo).then((res) => {
+        if (res.updatedCount > 0) {
+          this.refreshData();
+        }
+      }).catch(() => {});
+    }
 
     const app = getApp<{ globalData: AppGlobalData }>();
     if (app && app.globalData && app.globalData.pendingEditPartnerId) {
@@ -305,6 +319,9 @@ Page({
       : null;
     const overrideCnt = Object.keys(partner.overrides || {}).length;
     const parts: string[] = [];
+    if (partner.cloudShareCode) {
+      parts.push(`☁️ 云码 ${partner.cloudShareCode}`);
+    }
     if (rule && rule.pattern.length > 0) {
       const shiftMap = new Map<string, ShiftType>();
       for (const s of partner.shifts || []) shiftMap.set(s.id, s);
@@ -319,6 +336,7 @@ Page({
 
   refreshData() {
     const db = repo.getDatabase();
+    const palette = getSeasonPalette(db.settings.themeMode);
     const shifts = repo.getShifts();
     const { year, month } = this.data;
 
@@ -352,17 +370,21 @@ Page({
         : mutualSummary.upcomingRestDays;
     }
 
-    this.setData({
-      userName: db.settings.userName || '我',
-      stats,
-      coveragePercent,
-      partners,
-      selectedPartnerId,
-      selectedPartner,
-      selectedPartnerRuleSummary,
-      mutualSummary,
-      displayMutualList,
-    });
+    this.setData(
+      {
+        userName: db.settings.userName || '我',
+        seasonTheme: palette.id,
+        stats,
+        coveragePercent,
+        partners,
+        selectedPartnerId,
+        selectedPartner,
+        selectedPartnerRuleSummary,
+        mutualSummary,
+        displayMutualList,
+      },
+      () => this.syncTabBarVisibility(false, palette.id)
+    );
   },
 
   onSwitchSegment(e: WechatMiniprogram.CustomEvent<{}, {}, { seg: 'stats' | 'mutual' }>) {
@@ -810,6 +832,47 @@ Page({
     });
   },
 
+  /* ==================== 微信云端亲友绑定与刷新 ==================== */
+
+  onBindCloudPartner() {
+    wx.showModal({
+      title: '输入亲友 6 位云同步码',
+      editable: true,
+      placeholderText: '例如：A7K9M2（让TA在「我的」页生成）',
+      confirmText: '绑定同步',
+      confirmColor: '#52A786',
+      success: async (res) => {
+        if (!res.confirm || !res.content) return;
+        wx.showLoading({ title: '正在拉取TA的班表...' });
+        const result = await cloudSync.bindPartnerByShareCode(repo, res.content);
+        wx.hideLoading();
+        if (result.ok && result.partner) {
+          this.setData(
+            {
+              selectedPartnerId: result.partner.id,
+              activeSegment: 'mutual',
+            },
+            () => this.refreshData()
+          );
+          wx.showToast({ title: result.message, icon: 'success' });
+        } else {
+          wx.showToast({ title: result.message, icon: 'none', duration: 2200 });
+        }
+      },
+    });
+  },
+
+  async onRefreshCloudPartners() {
+    wx.showLoading({ title: '同步云端班表...' });
+    const res = await cloudSync.refreshCloudPartners(repo);
+    wx.hideLoading();
+    this.refreshData();
+    wx.showToast({
+      title: res.updatedCount > 0 ? `已更新 ${res.updatedCount} 位亲友最新排班` : '已是最新云端排班',
+      icon: res.updatedCount > 0 ? 'success' : 'none',
+    });
+  },
+
   /* ==================== 海报导出 ==================== */
 
   onExportMonthlyPoster() {
@@ -837,6 +900,7 @@ Page({
       cells,
       shifts,
       stats,
+      seasonTheme: this.data.seasonTheme,
     };
 
     this.setData({ posterPayload: payload, showPosterModal: true }, () => this.syncTabBarVisibility());
@@ -857,6 +921,7 @@ Page({
       weekStartsOn: settings.weekStartsOn,
       todayKey: getTodayKey(),
       summary: mutualSummary,
+      seasonTheme: this.data.seasonTheme,
     };
 
     this.setData({ posterPayload: payload, showPosterModal: true }, () => this.syncTabBarVisibility());

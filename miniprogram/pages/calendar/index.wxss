@@ -1,17 +1,17 @@
 .cal-page {
   min-height: 100vh;
-  background: #FDF7EB;
+  background: var(--bg-page);
   padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
 }
 
 /* ==========================================================================
-   顶部星露谷像素草地松林天幕
+   顶部星露谷四季像素天幕
    ========================================================================== */
 .pixel-meadow-header {
   position: relative;
-  background: #CFE8EE;
+  background: var(--nav-sky);
   padding-bottom: 28rpx;
-  border-bottom: 5rpx solid #5B4636;
+  border-bottom: 5rpx solid var(--pixel-border);
   overflow: hidden;
 }
 
@@ -132,10 +132,10 @@
 }
 
 .pixel-cal-card {
-  background: #FFFDF8;
-  border: 4.5rpx solid #5B4636;
+  background: var(--bg-card);
+  border: 4.5rpx solid var(--pixel-border);
   border-radius: 18rpx;
-  box-shadow: 6rpx 6rpx 0 #DFCEB4;
+  box-shadow: 6rpx 6rpx 0 var(--pixel-shadow);
   padding: 20rpx 18rpx 20rpx;
 }
 
@@ -155,20 +155,20 @@
   height: 54rpx;
   padding: 0 18rpx;
   border-radius: 10rpx;
-  background: #FAF2E3;
-  border: 2.5rpx solid #DECDB5;
+  background: var(--weekday-bg);
+  border: 2.5rpx solid var(--pixel-shadow);
 }
 
 .mini-date {
   font-size: 24rpx;
   font-weight: 700;
-  color: #3D2E24;
+  color: var(--ink-primary);
 }
 
 .mini-arrow {
   font-size: 22rpx;
   font-weight: 600;
-  color: #5C9E47;
+  color: var(--brand-dark);
 }
 
 .px-edit-btn {
@@ -176,8 +176,8 @@
   padding: 0 22rpx;
   border-radius: 10rpx;
   background: #F5BA54;
-  border: 3.5rpx solid #5B4636;
-  box-shadow: inset 0 -5rpx 0 #D89128, 3rpx 3rpx 0 #DFCEB4;
+  border: 3.5rpx solid var(--pixel-border);
+  box-shadow: inset 0 -5rpx 0 #D89128, 3rpx 3rpx 0 var(--pixel-shadow);
   display: flex;
   align-items: center;
   gap: 8rpx;
@@ -188,8 +188,8 @@
 }
 
 .px-edit-btn.is-done {
-  background: #67B458;
-  box-shadow: inset 0 -5rpx 0 #4C9140, 3rpx 3rpx 0 #DFCEB4;
+  background: var(--brand);
+  box-shadow: inset 0 -5rpx 0 var(--brand-dark), 3rpx 3rpx 0 var(--pixel-shadow);
 }
 
 .px-pencil-img {
@@ -210,18 +210,18 @@
 
 /* 内嵌暖网格边框 */
 .pixel-grid-frame {
-  border: 2.5rpx solid #E2D1B8;
+  border: 2.5rpx solid var(--pixel-shadow);
   border-radius: 12rpx;
   overflow: hidden;
-  background: #FFFDF9;
+  background: var(--bg-card);
 }
 
-/* 顶部 周一 ~ 周日 清晰标识（暖小麦底 + 周六/周日珊瑚实心胶囊） */
+/* 顶部 周一 ~ 周日 清晰标识 */
 .weekday-row {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  background: #FAF1E2;
-  border-bottom: 2.5rpx solid #E6D7C0;
+  background: var(--weekday-bg);
+  border-bottom: 2.5rpx solid var(--pixel-shadow);
   padding: 12rpx 6rpx;
   gap: 6rpx;
 }
@@ -234,11 +234,11 @@
   justify-content: center;
   font-size: 23rpx;
   font-weight: 700;
-  color: #5B4636;
+  color: var(--pixel-border);
 }
 
 .weekday-cell.is-weekend {
-  background: #EE8567;
+  background: var(--weekend-pill);
   color: #FFFFFF;
 }
 
@@ -258,7 +258,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  background: #FFFDF9;
+  background: var(--bg-card);
 }
 
 .day-cell:nth-child(7n) {
@@ -274,16 +274,16 @@
 }
 
 .day-cell.is-selected {
-  background: #EAF6E4;
+  background: var(--selected-bg);
   z-index: 3;
 }
 
-/* RPG 复古绿色四角选中框 */
+/* RPG 复古四季四角选中框 */
 .rpg-corner {
   position: absolute;
   width: 14rpx;
   height: 14rpx;
-  border-color: #4EA354;
+  border-color: var(--selected-border);
   border-style: solid;
   pointer-events: none;
   z-index: 4;

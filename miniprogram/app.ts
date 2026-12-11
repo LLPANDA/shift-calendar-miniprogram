@@ -5,6 +5,7 @@ export interface AppGlobalData {
   navBarHeight: number;
   menuButtonRightSpace: number;
   pendingSharePayload: string | null;
+  pendingEditPartnerId: string | null;
 }
 
 App<{ globalData: AppGlobalData }>({
@@ -13,6 +14,7 @@ App<{ globalData: AppGlobalData }>({
     navBarHeight: 44,
     menuButtonRightSpace: 96,
     pendingSharePayload: null,
+    pendingEditPartnerId: null,
   },
 
   onLaunch(options?: { query?: Record<string, string | undefined> }) {

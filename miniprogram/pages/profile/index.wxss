@@ -190,6 +190,24 @@
   color: #8E97A0;
 }
 
+.partner-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.edit-pill {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: #EEF8E8;
+  color: #3D7B32;
+  border: 2rpx solid #8CC97E;
+  font-size: 22rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
 .del-pill {
   padding: 8rpx 20rpx;
   border-radius: 999rpx;

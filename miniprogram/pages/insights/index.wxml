@@ -150,8 +150,14 @@
       <!-- 温暖共休倒计时 Hero 卡片 -->
       <view class="hero-mutual-card">
         <view class="hero-top">
-          <text class="hero-pair">{{userName}} ♡ {{selectedPartner.avatarEmoji}} {{selectedPartner.name}}</text>
-          <text class="hero-source">{{selectedPartner.source === 'shared' ? '微信导入' : '手动维护'}}</text>
+          <view class="hero-pair-col">
+            <text class="hero-pair">{{userName}} ♡ {{selectedPartner.avatarEmoji}} {{selectedPartner.name}}</text>
+            <text class="hero-rule-sub">{{selectedPartnerRuleSummary}}</text>
+          </view>
+          <view class="hero-edit-group">
+            <view class="hero-edit-btn" bindtap="onOpenEditPartner">编辑</view>
+            <view class="hero-edit-btn is-daily" bindtap="onOpenEditPartnerDaily">调日</view>
+          </view>
         </view>
 
         <view class="hero-main" wx:if="{{mutualSummary.nextRestDay}}">
@@ -228,7 +234,7 @@
         <view wx:else class="empty-box">
           <view class="empty-icon">☁️</view>
           <view class="empty-title">该区间暂无重合的休息日</view>
-          <view class="empty-desc">可以切换月份查看，或在日历页调整单日班次</view>
+          <view class="empty-desc">可以切换月份查看，或点上方「编辑 / 调日」调整 TA 的排班</view>
         </view>
       </view>
     </block>
@@ -238,7 +244,7 @@
       <view class="ob-emoji">🧸 ♡ 🌷</view>
       <text class="ob-title">和重要的人对一下假期吧</text>
       <text class="ob-desc">
-        你可以手动添加伴侣/家人的排班规律（如周末双休、做二休二），或者直接把你的班表卡片发给微信好友互相导入，自动生成共同休息日清单。
+        你可以手动添加伴侣/家人的排班规律（支持快捷模板、自由组合周期与按日微调），或者直接把你的班表卡片发给微信好友互相导入。
       </text>
       <view class="ob-actions">
         <view class="btn-primary ob-btn" bindtap="onOpenAddPartner">手动添加亲友班表</view>
@@ -247,16 +253,31 @@
     </view>
   </block>
 
-  <!-- 添加亲友弹窗 -->
+  <!-- 添加 / 编辑亲友排班弹窗（支持自由编排周期 + 按日微调月历） -->
   <view wx:if="{{showAddPartnerModal}}" class="sheet-mask" bindtap="onCloseAddPartner">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-handle"></view>
       <view class="sheet-header">
-        <text class="sheet-title">添加亲友班表</text>
+        <text class="sheet-title">{{editingPartnerId ? '编辑亲友排班' : '添加亲友班表'}}</text>
         <view class="sheet-close" bindtap="onCloseAddPartner">✕</view>
       </view>
 
-      <scroll-view scroll-y class="partner-form-scroll">
+      <!-- 双模式切换：周期排班 / 按日微调 -->
+      <view class="pm-tabs">
+        <view
+          class="pm-tab {{partnerModalTab === 'cycle' ? 'is-active' : ''}}"
+          data-tab="cycle"
+          bindtap="onSwitchPartnerModalTab"
+        >基础与周期</view>
+        <view
+          class="pm-tab {{partnerModalTab === 'daily' ? 'is-active' : ''}}"
+          data-tab="daily"
+          bindtap="onSwitchPartnerModalTab"
+        >按日微调{{partnerOverrideCount > 0 ? ' (' + partnerOverrideCount + ')' : ''}}</view>
+      </view>
+
+      <!-- Tab 1：基础资料 + 快捷模板 + 自由循环编排 -->
+      <scroll-view wx:if="{{partnerModalTab === 'cycle'}}" scroll-y class="partner-form-scroll">
         <view class="form-item">
           <text class="form-label">亲友称呼</text>
           <input
@@ -282,7 +303,7 @@
         </view>
 
         <view class="form-item">
-          <text class="form-label">TA 的作息 / 排班规律</text>
+          <text class="form-label">快捷模板（点选后可在下方自由增删）</text>
           <view class="p-preset-list">
             <view
               wx:for="{{partnerPresets}}"
@@ -297,22 +318,125 @@
           </view>
         </view>
 
-        <view
-          wx:if="{{partnerFormPresetId !== 'weekend_2' && partnerFormPresetId !== 'weekend_1'}}"
-          class="form-item"
-        >
-          <text class="form-label">倒班周期第 1 天日期</text>
+        <view class="form-item">
+          <view class="p-field-row">
+            <text class="form-label p-label-inline">自定义循环顺序（{{partnerFormSteps.length}}天一循环）</text>
+            <text wx:if="{{partnerFormSteps.length > 0}}" class="p-link-clear" bindtap="onClearPartnerSteps">清空</text>
+          </view>
+          <view class="p-pattern-box">
+            <view wx:if="{{partnerFormSteps.length === 0}}" class="p-pattern-empty">
+              点下方班次自由组合，也可留空直接切到「按日微调」逐天点选
+            </view>
+            <view
+              wx:for="{{partnerFormSteps}}"
+              wx:key="stepKey"
+              class="p-step-chip"
+              style="background: {{item.bg}}; color: {{item.text}}; box-shadow: inset 0 -3rpx 0 {{item.border}};"
+              data-index="{{index}}"
+              bindtap="onRemovePartnerStep"
+            >
+              <text class="p-step-idx">{{index + 1}}</text>
+              <text class="p-step-txt">{{item.shortName}}</text>
+            </view>
+          </view>
+          <text class="p-field-hint">点上方序号胶囊可删除该天，点下方班次追加到循环末尾</text>
+
+          <view class="p-shift-adds">
+            <view
+              wx:for="{{partnerFormShifts}}"
+              wx:key="id"
+              class="p-add-pill"
+              style="background: {{item.color.bg}}; color: {{item.color.text}}; box-shadow: inset 0 -4rpx 0 {{item.color.border}};"
+              data-id="{{item.id}}"
+              bindtap="onAppendPartnerStep"
+            >+ {{item.name}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{partnerFormSteps.length > 0}}" class="form-item">
+          <text class="form-label">周期第 1 天起始日期</text>
           <picker mode="date" value="{{partnerFormStartDate}}" bindchange="onPartnerStartDateChange">
             <view class="form-picker">
               <text>{{partnerFormStartDate}}</text>
               <text class="picker-hint">修改 ›</text>
             </view>
           </picker>
+          <text class="p-field-hint">周末双休/单休默认对齐周一，自定义倒班可任选第1天日期</text>
         </view>
       </scroll-view>
 
-      <view class="form-footer">
-        <view class="btn-primary" bindtap="onSavePartner">保存并查看共休</view>
+      <!-- Tab 2：按日微调月历（临时换班/请假/无规律排班） -->
+      <scroll-view wx:else scroll-y class="partner-form-scroll">
+        <view class="pcal-bar">
+          <view class="pcal-nav">
+            <view class="pcal-arrow" bindtap="onPartnerCalPrevMonth">‹</view>
+            <text class="pcal-ym">{{partnerCalYear}}年{{partnerCalMonth}}月</text>
+            <view class="pcal-arrow" bindtap="onPartnerCalNextMonth">›</view>
+          </view>
+          <view wx:if="{{partnerOverrideCount > 0}}" class="pcal-reset" bindtap="onClearPartnerOverrides">清空微调</view>
+        </view>
+
+        <view class="pcal-brush-wrap">
+          <text class="pcal-brush-tip">先选画笔，再点下方日期涂改 TA 的单日班次：</text>
+          <view class="pcal-brushes">
+            <view
+              wx:for="{{partnerFormShifts}}"
+              wx:key="id"
+              class="pcal-brush {{partnerBrushId === item.id ? 'is-picked' : ''}}"
+              style="background: {{item.color.bg}}; color: {{item.color.text}}; box-shadow: inset 0 -3rpx 0 {{item.color.border}};"
+              data-id="{{item.id}}"
+              bindtap="onSelectPartnerBrush"
+            >{{item.name}}</view>
+            <view
+              class="pcal-brush is-tool {{partnerBrushId === '__auto__' ? 'is-picked' : ''}}"
+              data-id="__auto__"
+              bindtap="onSelectPartnerBrush"
+            >按周期</view>
+            <view
+              class="pcal-brush is-tool {{partnerBrushId === '__clear__' ? 'is-picked' : ''}}"
+              data-id="__clear__"
+              bindtap="onSelectPartnerBrush"
+            >清空</view>
+          </view>
+        </view>
+
+        <view class="pcal-frame">
+          <view class="pcal-week-row">
+            <view
+              wx:for="{{partnerCalWeekdays}}"
+              wx:key="*this"
+              class="pcal-week-cell {{index >= 5 ? 'is-wk' : ''}}"
+            >{{item}}</view>
+          </view>
+
+          <view class="pcal-grid">
+            <view
+              wx:for="{{partnerCalCells}}"
+              wx:key="date"
+              class="pcal-cell {{!item.isCurrentMonth ? 'is-other' : ''}} {{item.isToday ? 'is-today' : ''}}"
+              data-date="{{item.date}}"
+              data-current="{{item.isCurrentMonth}}"
+              bindtap="onTapPartnerCalCell"
+            >
+              <view wx:if="{{item.isOverride}}" class="pcal-ov-dot"></view>
+              <text class="pcal-day {{item.isWeekend ? 'is-wk' : ''}}">{{item.dayStr}}</text>
+              <view
+                wx:if="{{item.shortName}}"
+                class="pcal-tag"
+                style="background: {{item.bg}}; color: {{item.text}};"
+              >{{item.shortName}}</view>
+              <view wx:else class="pcal-tag-empty"></view>
+            </view>
+          </view>
+        </view>
+        <text class="p-field-hint">左上角小橙点表示已手动微调，点击右下角「保存」生效</text>
+      </scroll-view>
+
+      <view class="form-footer partner-footer-row">
+        <view wx:if="{{editingPartnerId}}" class="btn-coral-soft partner-del-btn" bindtap="onDeleteEditingPartner">删除</view>
+        <view class="btn-primary partner-save-btn" bindtap="onSavePartner">
+          {{editingPartnerId ? '保存修改' : '保存并查看共休'}}
+        </view>
       </view>
     </view>
   </view>

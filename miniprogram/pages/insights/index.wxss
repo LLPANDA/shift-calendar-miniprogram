@@ -323,24 +323,53 @@
 
 .hero-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12rpx;
   margin-bottom: 18rpx;
 }
 
-.hero-pair {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #2F353B;
+.hero-pair-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  flex: 1;
+  min-width: 0;
 }
 
-.hero-source {
+.hero-pair {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #3D2E24;
+}
+
+.hero-rule-sub {
   font-size: 21rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.85);
-  color: #89929B;
-  border: 1rpx solid #ECE4DB;
+  color: #7E6A58;
+  line-height: 1.35;
+}
+
+.hero-edit-group {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.hero-edit-btn {
+  padding: 8rpx 18rpx;
+  border-radius: 10rpx;
+  background: #FFFDF8;
+  border: 3rpx solid #5B4636;
+  box-shadow: inset 0 -3rpx 0 #EBDDC6;
+  color: #3D2E24;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.hero-edit-btn.is-daily {
+  background: #F5BA54;
+  box-shadow: inset 0 -3rpx 0 #D89128;
 }
 
 .hero-main {
@@ -681,4 +710,304 @@
   padding-top: 20rpx;
   padding-bottom: 8rpx;
   flex-shrink: 0;
+}
+
+.partner-footer-row {
+  display: flex;
+  gap: 14rpx;
+}
+
+.partner-del-btn {
+  width: 156rpx;
+  height: 84rpx;
+}
+
+.partner-save-btn {
+  flex: 1;
+}
+
+/* 亲友弹窗双模式 Tab */
+.pm-tabs {
+  display: flex;
+  background: #EFE4D1;
+  border: 3rpx solid #5B4636;
+  border-radius: 14rpx;
+  padding: 5rpx;
+  margin-bottom: 20rpx;
+  flex-shrink: 0;
+}
+
+.pm-tab {
+  flex: 1;
+  height: 62rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #7E6A58;
+}
+
+.pm-tab.is-active {
+  background: #FFFDF8;
+  color: #3D2E24;
+  border: 2.5rpx solid #5B4636;
+  box-shadow: inset 0 -3rpx 0 #EBDDC6;
+}
+
+/* 亲友自定义循环编排 */
+.p-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.p-label-inline {
+  margin-bottom: 0;
+}
+
+.p-link-clear {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #B94833;
+}
+
+.p-pattern-box {
+  min-height: 82rpx;
+  background: #FFFDF8;
+  border: 3rpx dashed #C9B59B;
+  border-radius: 14rpx;
+  padding: 14rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  align-items: center;
+}
+
+.p-pattern-empty {
+  width: 100%;
+  text-align: center;
+  font-size: 22rpx;
+  color: #9A8876;
+  padding: 8rpx 0;
+}
+
+.p-step-chip {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 10rpx;
+  border: 2.5rpx solid #5B4636;
+}
+
+.p-step-idx {
+  font-size: 20rpx;
+  opacity: 0.85;
+}
+
+.p-step-txt {
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.p-field-hint {
+  display: block;
+  font-size: 21rpx;
+  color: #8C7764;
+  margin-top: 8rpx;
+}
+
+.p-shift-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+
+.p-add-pill {
+  padding: 10rpx 20rpx;
+  border-radius: 10rpx;
+  border: 2.5rpx solid #5B4636;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+/* 亲友按日微调小月历 */
+.pcal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.pcal-nav {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.pcal-arrow {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 10rpx;
+  background: #FFFDF8;
+  border: 3rpx solid #5B4636;
+  color: #3D2E24;
+  font-size: 32rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.pcal-ym {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #3D2E24;
+}
+
+.pcal-reset {
+  padding: 8rpx 16rpx;
+  border-radius: 10rpx;
+  background: #FFEAE3;
+  border: 2.5rpx solid #5B4636;
+  color: #B94833;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.pcal-brush-wrap {
+  margin-bottom: 14rpx;
+}
+
+.pcal-brush-tip {
+  display: block;
+  font-size: 22rpx;
+  color: #7E6A58;
+  margin-bottom: 10rpx;
+}
+
+.pcal-brushes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.pcal-brush {
+  height: 54rpx;
+  padding: 0 18rpx;
+  border-radius: 10rpx;
+  border: 2.5rpx solid #5B4636;
+  font-size: 22rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pcal-brush.is-tool {
+  background: #F5EBD8;
+  color: #5B4636;
+}
+
+.pcal-brush.is-picked {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 4rpx #F5BA54 !important;
+}
+
+.pcal-frame {
+  border: 3rpx solid #5B4636;
+  border-radius: 14rpx;
+  overflow: hidden;
+  background: #FFFDF8;
+}
+
+.pcal-week-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #FAF1E2;
+  border-bottom: 2rpx solid #E6D7C0;
+  padding: 8rpx 4rpx;
+}
+
+.pcal-week-cell {
+  text-align: center;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #5B4636;
+}
+
+.pcal-week-cell.is-wk {
+  color: #D96244;
+}
+
+.pcal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.pcal-cell {
+  position: relative;
+  min-height: 82rpx;
+  padding: 6rpx 4rpx;
+  border-right: 1rpx solid #EFE4D3;
+  border-bottom: 1rpx solid #EFE4D3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFDF9;
+}
+
+.pcal-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.pcal-cell.is-other {
+  opacity: 0.32;
+}
+
+.pcal-cell.is-today {
+  background: #EAF6E4;
+}
+
+.pcal-ov-dot {
+  position: absolute;
+  top: 4rpx;
+  left: 4rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 3rpx;
+  background: #EB9242;
+}
+
+.pcal-day {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #3D2E24;
+  line-height: 1.1;
+}
+
+.pcal-day.is-wk {
+  color: #D96244;
+}
+
+.pcal-tag {
+  width: 100%;
+  height: 32rpx;
+  border-radius: 6rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pcal-tag-empty {
+  height: 32rpx;
 }

@@ -88,12 +88,19 @@
             <text class="rule-range">{{item.source === 'shared' ? '通过微信分享导入' : '本地手动维护'}}</text>
           </view>
         </view>
-        <view
-          class="del-pill"
-          data-id="{{item.id}}"
-          data-name="{{item.name}}"
-          bindtap="onDeletePartner"
-        >移除</view>
+        <view class="partner-row-actions">
+          <view
+            class="edit-pill"
+            data-id="{{item.id}}"
+            bindtap="onEditPartner"
+          >编辑</view>
+          <view
+            class="del-pill"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            bindtap="onDeletePartner"
+          >移除</view>
+        </view>
       </view>
     </view>
 

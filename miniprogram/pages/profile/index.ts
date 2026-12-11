@@ -287,6 +287,16 @@ Page({
 
   /* ==================== 亲友管理 ==================== */
 
+  onEditPartner(e: WechatMiniprogram.CustomEvent<{}, {}, { id: string }>) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    const app = getApp<{ globalData: { pendingEditPartnerId?: string | null } }>();
+    if (app && app.globalData) {
+      app.globalData.pendingEditPartnerId = id;
+    }
+    wx.switchTab({ url: '/pages/insights/index' });
+  },
+
   onDeletePartner(e: WechatMiniprogram.CustomEvent<{}, {}, { id: string; name: string }>) {
     const { id, name } = e.currentTarget.dataset;
     wx.showModal({

@@ -1,0 +1,62 @@
+.nav-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #CFE8EE;
+  border-bottom: 4rpx solid #5B4636;
+  overflow: hidden;
+  z-index: 400;
+}
+
+.nav-meadow-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0.96;
+  pointer-events: none;
+}
+
+.nav-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 26rpx;
+  padding-bottom: 8rpx;
+  box-sizing: border-box;
+}
+
+.nav-title-pill {
+  background: #FFFDF8;
+  border: 3rpx solid #5B4636;
+  border-radius: 12rpx;
+  box-shadow: inset 0 -4rpx 0 #EBDDC6, 4rpx 4rpx 0 rgba(91, 70, 54, 0.22);
+  padding: 6rpx 22rpx;
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.nav-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3D2E24;
+  letter-spacing: 0.5rpx;
+}
+
+.nav-subtitle {
+  font-size: 21rpx;
+  color: #7E6A58;
+}
+
+.nav-extra {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}

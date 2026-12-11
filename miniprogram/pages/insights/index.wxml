@@ -1,0 +1,335 @@
+<view class="page-container">
+  <nav-header title="共休与统计" />
+
+  <!-- 顶部柔和分段切换 + 月份条 -->
+  <view class="top-controls">
+    <view class="segment-bar">
+      <view
+        class="segment-item {{activeSegment === 'stats' ? 'is-active' : ''}}"
+        data-seg="stats"
+        bindtap="onSwitchSegment"
+      >月度统计</view>
+      <view
+        class="segment-item {{activeSegment === 'mutual' ? 'is-active' : ''}}"
+        data-seg="mutual"
+        bindtap="onSwitchSegment"
+      >亲友共休</view>
+    </view>
+
+    <view class="mini-month-bar">
+      <view class="mini-arrow" bindtap="onPrevMonth">‹</view>
+      <view class="mini-month-pill" bindtap="onOpenYearMonthModal">
+        <text class="mini-month-label">{{year}}年{{month}}月</text>
+        <text class="mini-caret">▾</text>
+      </view>
+      <view class="mini-arrow" bindtap="onNextMonth">›</view>
+    </view>
+  </view>
+
+  <!-- ==================== 视图 A：月度统计 ==================== -->
+  <block wx:if="{{activeSegment === 'stats' && stats}}">
+    <!-- 4宫格马卡龙 KPI 卡片 -->
+    <view class="kpi-grid">
+      <view class="kpi-card is-sky">
+        <text class="kpi-label">出勤天数</text>
+        <view class="kpi-val-row">
+          <text class="kpi-val">{{stats.workDays}}</text>
+          <text class="kpi-unit">天</text>
+        </view>
+      </view>
+      <view class="kpi-card is-mint">
+        <text class="kpi-label">休息天数</text>
+        <view class="kpi-val-row">
+          <text class="kpi-val">{{stats.restDays}}</text>
+          <text class="kpi-unit">天</text>
+        </view>
+      </view>
+      <view class="kpi-card is-lavender">
+        <text class="kpi-label">预计工时</text>
+        <view class="kpi-val-row">
+          <text class="kpi-val">{{stats.totalHours}}</text>
+          <text class="kpi-unit">小时</text>
+        </view>
+      </view>
+      <view class="kpi-card is-apricot">
+        <text class="kpi-label">排班进度</text>
+        <view class="kpi-val-row">
+          <text class="kpi-val">{{stats.scheduledDays}}</text>
+          <text class="kpi-unit">/ {{stats.totalDays}}天</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 班次构成详情卡片 -->
+    <view class="soft-card breakdown-card">
+      <view class="section-header">
+        <text class="section-title">本月班次分布</text>
+        <text class="section-sub">覆盖率 {{coveragePercent}}%</text>
+      </view>
+
+      <block wx:if="{{stats.breakdown.length > 0}}">
+        <!-- 马卡龙堆叠比例条 -->
+        <view class="stack-bar">
+          <view
+            wx:for="{{stats.breakdown}}"
+            wx:key="shiftId"
+            class="stack-seg"
+            style="width: {{item.percentage}}%; background: {{item.color.dot}};"
+          ></view>
+        </view>
+
+        <!-- 各班次明细 -->
+        <view class="breakdown-list">
+          <view wx:for="{{stats.breakdown}}" wx:key="shiftId" class="breakdown-row">
+            <view class="bd-left">
+              <view
+                class="bd-pill"
+                style="background: {{item.color.bg}}; color: {{item.color.text}}; border-color: {{item.color.border}};"
+              >{{item.shift.shortName}}</view>
+              <view class="bd-info">
+                <text class="bd-name">{{item.shift.name}}</text>
+                <text class="bd-sub" wx:if="{{item.shift.startTime}}">
+                  {{item.shift.startTime}} - {{item.shift.endTime}}
+                </text>
+                <text class="bd-sub" wx:else>计为休息日</text>
+              </view>
+            </view>
+
+            <view class="bd-right">
+              <text class="bd-days">{{item.days}} 天</text>
+              <text class="bd-meta">
+                {{item.shift.isRest ? item.percentage + '%' : item.hours + 'h · ' + item.percentage + '%'}}
+              </text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view wx:else class="empty-box">
+        <view class="empty-icon">🌿</view>
+        <view class="empty-title">{{year}}年{{month}}月还没有排班记录</view>
+        <view class="empty-desc">回到「日历」页点选快捷填班或一键生成周期排班吧</view>
+      </view>
+    </view>
+
+    <!-- 一键生成班表图 -->
+    <view class="poster-cta-card" bindtap="onExportMonthlyPoster">
+      <view class="cta-left">
+        <text class="cta-title">生成 {{year}}年{{month}}月 精美班表长图</text>
+        <text class="cta-sub">日系马卡龙配色高清卡片，保存相册发给家人</text>
+      </view>
+      <view class="cta-btn">去生成</view>
+    </view>
+  </block>
+
+  <!-- ==================== 视图 B：亲友共休 ==================== -->
+  <block wx:if="{{activeSegment === 'mutual'}}">
+    <!-- 亲友选择条 -->
+    <view class="partner-strip">
+      <scroll-view scroll-x class="partner-scroll" enable-flex>
+        <view class="partner-chips">
+          <view
+            wx:for="{{partners}}"
+            wx:key="id"
+            class="partner-chip {{selectedPartnerId === item.id ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectPartner"
+          >
+            <text class="partner-emoji">{{item.avatarEmoji}}</text>
+            <text class="partner-name">{{item.name}}</text>
+          </view>
+
+          <view class="partner-chip is-add" bindtap="onOpenAddPartner">
+            <text>+ 添加亲友</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <block wx:if="{{selectedPartner && mutualSummary}}">
+      <!-- 温暖共休倒计时 Hero 卡片 -->
+      <view class="hero-mutual-card">
+        <view class="hero-top">
+          <text class="hero-pair">{{userName}} ♡ {{selectedPartner.avatarEmoji}} {{selectedPartner.name}}</text>
+          <text class="hero-source">{{selectedPartner.source === 'shared' ? '微信导入' : '手动维护'}}</text>
+        </view>
+
+        <view class="hero-main" wx:if="{{mutualSummary.nextRestDay}}">
+          <block wx:if="{{mutualSummary.nextRestDay.daysFromToday === 0}}">
+            <text class="hero-big">今天一起休</text>
+            <text class="hero-desc">今天就是你们的共同休息日，好好约会放松吧 ✨</text>
+          </block>
+          <block wx:else>
+            <view class="hero-countdown-row">
+              <text class="hero-prefix">距离下次共休还有</text>
+              <text class="hero-days">{{mutualSummary.nextRestDay.daysFromToday}}</text>
+              <text class="hero-prefix">天</text>
+            </view>
+            <text class="hero-desc">
+              下一次：{{mutualSummary.nextRestDay.monthDayText}} {{mutualSummary.nextRestDay.weekdayText}}（{{mutualSummary.nextRestDay.lunarText}}）
+            </text>
+          </block>
+        </view>
+
+        <view class="hero-main" wx:else>
+          <text class="hero-big-muted">近期暂无共同休息日</text>
+          <text class="hero-desc">完善彼此的周期排班，系统会自动标出重合的假期</text>
+        </view>
+
+        <view class="hero-metrics">
+          <view class="hero-metric-pill">{{month}}月共休 {{mutualSummary.monthCount}} 天</view>
+          <view class="hero-metric-pill">未来60天共休 {{mutualSummary.upcomingCount}} 天</view>
+        </view>
+
+        <view class="hero-actions">
+          <view class="btn-primary hero-export-btn" bindtap="onExportMutualPoster">生成共休卡片图</view>
+          <button class="btn-soft hero-share-btn" open-type="share">发我的班表</button>
+        </view>
+      </view>
+
+      <!-- 共同休息日列表卡片 -->
+      <view class="soft-card mutual-list-card">
+        <view class="list-header">
+          <text class="section-title">共同休息日列表</text>
+          <view class="mini-tabs">
+            <view
+              class="mini-tab {{mutualListMode === 'month' ? 'is-on' : ''}}"
+              data-mode="month"
+              bindtap="onSwitchMutualListMode"
+            >本月 ({{mutualSummary.monthCount}})</view>
+            <view
+              class="mini-tab {{mutualListMode === 'upcoming' ? 'is-on' : ''}}"
+              data-mode="upcoming"
+              bindtap="onSwitchMutualListMode"
+            >近期 ({{mutualSummary.upcomingCount}})</view>
+          </view>
+        </view>
+
+        <view wx:if="{{displayMutualList.length > 0}}" class="mutual-rows">
+          <view wx:for="{{displayMutualList}}" wx:key="date" class="mutual-row">
+            <view class="m-left">
+              <view class="m-dot"></view>
+              <view class="m-date-col">
+                <view class="m-date-line">
+                  <text class="m-date">{{item.monthDayText}}</text>
+                  <text class="m-week">{{item.weekdayText}}</text>
+                  <text wx:if="{{item.holidayTag === '休'}}" class="m-holiday">法定休</text>
+                </view>
+                <text class="m-lunar">农历 {{item.lunarText}} · {{item.myShiftName}} & {{item.partnerShiftName}}</text>
+              </view>
+            </view>
+
+            <view class="m-badge {{item.daysFromToday === 0 ? 'is-today' : item.daysFromToday < 0 ? 'is-past' : ''}}">
+              {{item.daysFromToday === 0 ? '今天' : item.daysFromToday > 0 ? item.daysFromToday + '天后' : '已过'}}
+            </view>
+          </view>
+        </view>
+
+        <view wx:else class="empty-box">
+          <view class="empty-icon">☁️</view>
+          <view class="empty-title">该区间暂无重合的休息日</view>
+          <view class="empty-desc">可以切换月份查看，或在日历页调整单日班次</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 尚未添加任何亲友的引导卡 -->
+    <view wx:else class="soft-card onboarding-card">
+      <view class="ob-emoji">🧸 ♡ 🌷</view>
+      <text class="ob-title">和重要的人对一下假期吧</text>
+      <text class="ob-desc">
+        你可以手动添加伴侣/家人的排班规律（如周末双休、做二休二），或者直接把你的班表卡片发给微信好友互相导入，自动生成共同休息日清单。
+      </text>
+      <view class="ob-actions">
+        <view class="btn-primary ob-btn" bindtap="onOpenAddPartner">手动添加亲友班表</view>
+        <button class="btn-brand-soft ob-btn" open-type="share">转发我的班表给TA</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 添加亲友弹窗 -->
+  <view wx:if="{{showAddPartnerModal}}" class="sheet-mask" bindtap="onCloseAddPartner">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title">添加亲友班表</text>
+        <view class="sheet-close" bindtap="onCloseAddPartner">✕</view>
+      </view>
+
+      <scroll-view scroll-y class="partner-form-scroll">
+        <view class="form-item">
+          <text class="form-label">亲友称呼</text>
+          <input
+            class="form-input"
+            value="{{partnerFormName}}"
+            maxlength="10"
+            placeholder="例如：伴侣、小夏、妈妈"
+            bindinput="onPartnerNameInput"
+          />
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">选择可爱贴纸</text>
+          <view class="emoji-row">
+            <view
+              wx:for="{{partnerEmojis}}"
+              wx:key="*this"
+              class="emoji-opt {{partnerFormEmoji === item ? 'is-picked' : ''}}"
+              data-emoji="{{item}}"
+              bindtap="onSelectPartnerEmoji"
+            >{{item}}</view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">TA 的作息 / 排班规律</text>
+          <view class="p-preset-list">
+            <view
+              wx:for="{{partnerPresets}}"
+              wx:key="id"
+              class="p-preset-item {{partnerFormPresetId === item.id ? 'is-selected' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onSelectPartnerPreset"
+            >
+              <text class="pp-name">{{item.name}}</text>
+              <text class="pp-desc">{{item.desc}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view
+          wx:if="{{partnerFormPresetId !== 'weekend_2' && partnerFormPresetId !== 'weekend_1'}}"
+          class="form-item"
+        >
+          <text class="form-label">倒班周期第 1 天日期</text>
+          <picker mode="date" value="{{partnerFormStartDate}}" bindchange="onPartnerStartDateChange">
+            <view class="form-picker">
+              <text>{{partnerFormStartDate}}</text>
+              <text class="picker-hint">修改 ›</text>
+            </view>
+          </picker>
+        </view>
+      </scroll-view>
+
+      <view class="form-footer">
+        <view class="btn-primary" bindtap="onSavePartner">保存并查看共休</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 高清海报弹窗 -->
+  <poster-modal
+    visible="{{showPosterModal}}"
+    payload="{{posterPayload}}"
+    bind:close="onClosePosterModal"
+  />
+
+  <!-- 年月快速选择弹窗 -->
+  <year-month-modal
+    visible="{{showYearMonthModal}}"
+    year="{{year}}"
+    month="{{month}}"
+    bind:close="onCloseYearMonthModal"
+    bind:select="onSelectYearMonth"
+  />
+</view>

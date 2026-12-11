@@ -1,0 +1,396 @@
+.profile-hero {
+  margin-top: 12rpx;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F1FAF6 100%);
+  border-color: #DDECE5;
+}
+
+.profile-left {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.avatar-circle {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: #E4F7EE;
+  border: 2rpx solid #C4E8D9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.profile-name {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #2F353B;
+}
+
+.edit-tag {
+  font-size: 21rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #DCE5E0;
+  color: #5D6670;
+}
+
+.profile-sub {
+  font-size: 22rpx;
+  color: #7D8790;
+}
+
+.module-card {
+  margin-top: 22rpx;
+}
+
+.mini-add-btn {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: #E7F6F0;
+  color: #3C8F6F;
+  border: 1rpx solid #C4E8D9;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+/* 班次列表 */
+.shift-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.shift-row {
+  background: #FAF8F4;
+  border-radius: 24rpx;
+  padding: 18rpx 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shift-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.shift-swatch {
+  min-width: 68rpx;
+  height: 58rpx;
+  padding: 0 14rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid transparent;
+  font-size: 26rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shift-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.shift-name-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.shift-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #2F353B;
+}
+
+.rest-badge {
+  font-size: 19rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: #E4F7EE;
+  color: #378B6B;
+  font-weight: 600;
+}
+
+.shift-time {
+  font-size: 22rpx;
+  color: #88919A;
+}
+
+.row-arrow {
+  font-size: 23rpx;
+  color: #939CA4;
+}
+
+/* 周期与亲友列表 */
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.rule-row {
+  background: #FAF8F4;
+  border-radius: 24rpx;
+  padding: 18rpx 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.partner-row-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.partner-row-emoji {
+  font-size: 36rpx;
+}
+
+.rule-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.rule-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #2F353B;
+}
+
+.rule-pattern {
+  font-size: 23rpx;
+  color: #4D8F76;
+  font-weight: 500;
+}
+
+.rule-range {
+  font-size: 21rpx;
+  color: #8E97A0;
+}
+
+.del-pill {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: #FFF0EC;
+  color: #C75E45;
+  font-size: 22rpx;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.inline-empty {
+  padding: 20rpx 0 8rpx;
+  font-size: 24rpx;
+  color: #969FA8;
+  text-align: center;
+}
+
+/* 偏好行 */
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F2EDE4;
+  gap: 16rpx;
+}
+
+.pref-row.is-last {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.pref-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.pref-label {
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #2F353B;
+}
+
+.pref-desc {
+  font-size: 22rpx;
+  color: #8E97A0;
+}
+
+.pref-seg {
+  display: flex;
+  background: #F3EFE8;
+  border-radius: 999rpx;
+  padding: 4rpx;
+}
+
+.pref-seg-item {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  color: #79838C;
+}
+
+.pref-seg-item.is-on {
+  background: #FFFFFF;
+  color: #2F353B;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.mini-switch {
+  width: 84rpx;
+  height: 48rpx;
+  border-radius: 999rpx;
+  background: #DFDAD0;
+  padding: 4rpx;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.mini-switch.is-on {
+  background: #61B896;
+  justify-content: flex-end;
+}
+
+.mini-knob {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.12);
+}
+
+/* 备份操作 */
+.backup-actions {
+  display: flex;
+  gap: 14rpx;
+}
+
+.backup-btn {
+  flex: 1;
+}
+
+.reset-link {
+  margin-top: 24rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #C77460;
+  padding: 10rpx 0 4rpx;
+}
+
+/* 班次编辑表单 */
+.shift-form-scroll {
+  max-height: 58vh;
+}
+
+.sf-row-2 {
+  display: flex;
+  gap: 14rpx;
+}
+
+.flex-1 { flex: 1; }
+.flex-2 { flex: 1.5; }
+
+.sf-field {
+  margin-bottom: 22rpx;
+}
+
+.sf-label {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #5D6670;
+  margin-bottom: 10rpx;
+}
+
+.sf-input, .sf-picker {
+  height: 80rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E7E0D5;
+  border-radius: 22rpx;
+  padding: 0 22rpx;
+  font-size: 27rpx;
+  color: #2F353B;
+  display: flex;
+  align-items: center;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10rpx;
+}
+
+.color-chip {
+  height: 60rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid transparent;
+  font-size: 21rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-chip.is-picked {
+  transform: scale(1.04);
+}
+
+.sf-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFFFF;
+  border: 1rpx solid #EAE3D8;
+  border-radius: 24rpx;
+  padding: 18rpx 22rpx;
+  margin-bottom: 22rpx;
+}
+
+.hours-tip {
+  display: block;
+  font-size: 22rpx;
+  color: #7D8790;
+  margin-top: -8rpx;
+  margin-bottom: 16rpx;
+}
+
+.sf-footer {
+  display: flex;
+  gap: 14rpx;
+  padding-top: 20rpx;
+}
+
+.sf-del-btn {
+  width: 160rpx;
+  height: 84rpx;
+}
+
+.sf-save-btn {
+  flex: 1;
+}

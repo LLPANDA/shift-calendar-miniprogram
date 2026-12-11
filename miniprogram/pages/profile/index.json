@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "nav-header": "/components/nav-header/index",
+    "cycle-modal": "/components/cycle-modal/index"
+  }
+}

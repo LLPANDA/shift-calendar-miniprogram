@@ -1,0 +1,683 @@
+.cal-page {
+  min-height: 100vh;
+  background: #FDF7EB;
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+}
+
+/* ==========================================================================
+   顶部星露谷像素草地松林天幕
+   ========================================================================== */
+.pixel-meadow-header {
+  position: relative;
+  background: #CFE8EE;
+  padding-bottom: 28rpx;
+  border-bottom: 5rpx solid #5B4636;
+  overflow: hidden;
+}
+
+.meadow-bg-img {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.meadow-controls {
+  position: relative;
+  z-index: 2;
+  padding: 12rpx 24rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.ym-group {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.px-arrow-btn {
+  width: 52rpx;
+  height: 60rpx;
+  border-radius: 10rpx;
+  background: #FFFDF8;
+  border: 3.5rpx solid #5B4636;
+  box-shadow: inset 0 -4rpx 0 #EBDDC6, 3rpx 3rpx 0 rgba(91, 70, 54, 0.25);
+  color: #3D2E24;
+  font-size: 34rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.px-ym-pill {
+  height: 60rpx;
+  padding: 0 20rpx;
+  border-radius: 12rpx;
+  background: #FFFDF8;
+  border: 3.5rpx solid #5B4636;
+  box-shadow: inset 0 -5rpx 0 #EBDDC6, 4rpx 4rpx 0 rgba(91, 70, 54, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.px-ym-text {
+  font-size: 29rpx;
+  font-weight: 800;
+  color: #3D2E24;
+  letter-spacing: 0.5rpx;
+}
+
+.px-ym-caret {
+  font-size: 20rpx;
+  color: #7E6A58;
+}
+
+.px-today-btn {
+  width: 52rpx;
+  height: 60rpx;
+  border-radius: 10rpx;
+  background: #FFE8DC;
+  border: 3.5rpx solid #5B4636;
+  box-shadow: inset 0 -4rpx 0 #F4C0A8, 3rpx 3rpx 0 rgba(91, 70, 54, 0.22);
+  color: #B94833;
+  font-size: 24rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.px-tool-btn {
+  height: 60rpx;
+  padding: 0 20rpx;
+  border-radius: 12rpx;
+  background: #FFFDF8;
+  border: 3.5rpx solid #5B4636;
+  box-shadow: inset 0 -5rpx 0 #EBDDC6, 4rpx 4rpx 0 rgba(91, 70, 54, 0.25);
+  color: #3D2E24;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.px-ym-pill:active,
+.px-tool-btn:active,
+.px-arrow-btn:active {
+  transform: translate(2rpx, 2rpx);
+}
+
+/* ==========================================================================
+   星露谷像素主日历卡片
+   ========================================================================== */
+.cal-body {
+  padding: 24rpx 24rpx 0;
+}
+
+.pixel-cal-card {
+  background: #FFFDF8;
+  border: 4.5rpx solid #5B4636;
+  border-radius: 18rpx;
+  box-shadow: 6rpx 6rpx 0 #DFCEB4;
+  padding: 20rpx 18rpx 20rpx;
+}
+
+/* 独立顶部行：与下方 周一~周日 留足舒展呼吸间距 */
+.card-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+  padding: 0 4rpx;
+}
+
+.day-mini-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 54rpx;
+  padding: 0 18rpx;
+  border-radius: 10rpx;
+  background: #FAF2E3;
+  border: 2.5rpx solid #DECDB5;
+}
+
+.mini-date {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #3D2E24;
+}
+
+.mini-arrow {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #5C9E47;
+}
+
+.px-edit-btn {
+  height: 58rpx;
+  padding: 0 22rpx;
+  border-radius: 10rpx;
+  background: #F5BA54;
+  border: 3.5rpx solid #5B4636;
+  box-shadow: inset 0 -5rpx 0 #D89128, 3rpx 3rpx 0 #DFCEB4;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.px-edit-btn:active {
+  transform: translate(2rpx, 2rpx);
+}
+
+.px-edit-btn.is-done {
+  background: #67B458;
+  box-shadow: inset 0 -5rpx 0 #4C9140, 3rpx 3rpx 0 #DFCEB4;
+}
+
+.px-pencil-img {
+  width: 30rpx;
+  height: 30rpx;
+  image-rendering: pixelated;
+}
+
+.px-edit-txt {
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #3D2E24;
+}
+
+.px-edit-btn.is-done .px-edit-txt {
+  color: #FFFFFF;
+}
+
+/* 内嵌暖网格边框 */
+.pixel-grid-frame {
+  border: 2.5rpx solid #E2D1B8;
+  border-radius: 12rpx;
+  overflow: hidden;
+  background: #FFFDF9;
+}
+
+/* 顶部 周一 ~ 周日 清晰标识（暖小麦底 + 周六/周日珊瑚实心胶囊） */
+.weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #FAF1E2;
+  border-bottom: 2.5rpx solid #E6D7C0;
+  padding: 12rpx 6rpx;
+  gap: 6rpx;
+}
+
+.weekday-cell {
+  height: 44rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #5B4636;
+}
+
+.weekday-cell.is-weekend {
+  background: #EE8567;
+  color: #FFFFFF;
+}
+
+/* 7列网格 */
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.day-cell {
+  position: relative;
+  min-height: 112rpx;
+  padding: 12rpx 6rpx 10rpx;
+  border-right: 1.5rpx solid #EFE4D3;
+  border-bottom: 1.5rpx solid #EFE4D3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFDF9;
+}
+
+.day-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.day-cell.is-other {
+  opacity: 0.34;
+}
+
+.day-cell.is-weekend-cell {
+  background: #FFF8F1;
+}
+
+.day-cell.is-selected {
+  background: #EAF6E4;
+  z-index: 3;
+}
+
+/* RPG 复古绿色四角选中框 */
+.rpg-corner {
+  position: absolute;
+  width: 14rpx;
+  height: 14rpx;
+  border-color: #4EA354;
+  border-style: solid;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.c-tl { top: 2rpx; left: 2rpx; border-width: 5rpx 0 0 5rpx; }
+.c-tr { top: 2rpx; right: 2rpx; border-width: 5rpx 5rpx 0 0; }
+.c-bl { bottom: 2rpx; left: 2rpx; border-width: 0 0 5rpx 5rpx; }
+.c-br { bottom: 2rpx; right: 2rpx; border-width: 0 5rpx 5rpx 0; }
+
+/* 国家法定假日（绯红像素「休」） / 调休（石板灰「班」） */
+.holiday-badge {
+  position: absolute;
+  top: 2rpx;
+  right: 2rpx;
+  min-width: 26rpx;
+  height: 26rpx;
+  padding: 0 4rpx;
+  border-radius: 5rpx;
+  font-size: 16rpx;
+  font-weight: 800;
+  line-height: 26rpx;
+  text-align: center;
+  color: #FFFFFF;
+  z-index: 5;
+}
+
+.holiday-badge.is-rest {
+  background: #DE4C42;
+}
+
+.holiday-badge.is-work {
+  background: #626E78;
+}
+
+/* 左两位数字 + 右竖排农历/24节气 */
+.cell-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5rpx;
+  min-height: 44rpx;
+  margin-bottom: 6rpx;
+}
+
+.day-num {
+  font-size: 33rpx;
+  font-weight: 700;
+  color: #3D2E24;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-num.is-weekend-num {
+  color: #D96244;
+}
+
+.day-num.is-today-num {
+  color: #468F3B;
+  font-weight: 800;
+}
+
+.lunar-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  color: #9A8876;
+}
+
+.lunar-vertical.is-special {
+  color: #D64538;
+  font-weight: 700;
+}
+
+.lunar-ch {
+  font-size: 16rpx;
+  line-height: 1.05;
+}
+
+/* 16-bit 立体实心白字大色块 */
+.shift-block {
+  width: 100%;
+  height: 40rpx;
+  border-radius: 8rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shift-block.is-weekend-empty {
+  background: #FFEBE2;
+  color: #D96244;
+  font-size: 19rpx;
+}
+
+.shift-block-placeholder {
+  width: 100%;
+  height: 40rpx;
+}
+
+.note-dot {
+  position: absolute;
+  top: 5rpx;
+  left: 5rpx;
+  width: 9rpx;
+  height: 9rpx;
+  border-radius: 3rpx;
+  background: #EB9242;
+}
+
+/* ==========================================================================
+   底部像素「本月统计」速览条 & 快捷画笔栏
+   ========================================================================== */
+.pixel-summary-bar {
+  margin-top: 22rpx;
+  background: #FFFDF8;
+  border: 4rpx solid #5B4636;
+  border-radius: 14rpx;
+  box-shadow: 5rpx 5rpx 0 #DFCEB4;
+  padding: 18rpx 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.sum-prefix {
+  font-size: 23rpx;
+  font-weight: 800;
+  color: #5B4636;
+  flex-shrink: 0;
+}
+
+.sum-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.sum-item {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.sum-tag {
+  padding: 3rpx 10rpx;
+  border-radius: 6rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+}
+
+.sum-val {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #3D2E24;
+}
+
+.sum-empty {
+  font-size: 23rpx;
+  color: #8C7764;
+}
+
+.paint-card {
+  margin-top: 22rpx;
+  padding: 22rpx;
+}
+
+.paint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.paint-done-chip {
+  padding: 8rpx 22rpx;
+  border-radius: 10rpx;
+  background: #67B458;
+  border: 3rpx solid #5B4636;
+  color: #FFFFFF;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.brush-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.brush-pill {
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 10rpx;
+  border: 3rpx solid #5B4636;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25rpx;
+  font-weight: 700;
+}
+
+.brush-pill.is-picked {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 4rpx #F5BA54 !important;
+}
+
+.brush-pill.is-eraser {
+  background: #F5EBD8;
+  color: #5B4636;
+}
+
+/* ==========================================================================
+   像素当日详情底部抽屉
+   ========================================================================== */
+.detail-sheet {
+  padding-bottom: calc(44rpx + env(safe-area-inset-bottom));
+}
+
+.detail-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.detail-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.detail-date-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.detail-date-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.detail-date-main {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #3D2E24;
+}
+
+.tag-today, .tag-holiday, .tag-workday {
+  font-size: 20rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 6rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.tag-today { background: #67B458; }
+.tag-holiday { background: #DE4C42; }
+.tag-workday { background: #626E78; }
+
+.detail-lunar {
+  font-size: 23rpx;
+  color: #7E6A58;
+}
+
+.calendar-sync-btn {
+  height: 56rpx;
+  padding: 0 20rpx;
+  border-radius: 10rpx;
+  background: #F5BA54;
+  border: 3rpx solid #5B4636;
+  box-shadow: inset 0 -4rpx 0 #D89128;
+  color: #3D2E24;
+  font-size: 23rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.detail-shift-banner {
+  background: #FFFDF8;
+  border: 3rpx solid #E2D1B8;
+  border-radius: 14rpx;
+  padding: 20rpx 22rpx;
+  margin-bottom: 20rpx;
+}
+
+.banner-left {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.banner-pill {
+  padding: 10rpx 24rpx;
+  border-radius: 10rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.banner-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.banner-time {
+  font-size: 25rpx;
+  color: #3D2E24;
+  font-weight: 600;
+}
+
+.banner-source {
+  font-size: 21rpx;
+  color: #8C7764;
+}
+
+.banner-empty {
+  font-size: 25rpx;
+  color: #8C7764;
+}
+
+.quick-shift-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.quick-chip {
+  height: 58rpx;
+  padding: 0 22rpx;
+  border-radius: 10rpx;
+  border: 3rpx solid #5B4636;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-chip.is-current {
+  box-shadow: 0 0 0 4rpx #F5BA54 !important;
+}
+
+.quick-chip.is-clear {
+  background: #F5EBD8;
+  color: #5B4636;
+}
+
+.note-box {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #FFFDF8;
+  border: 3rpx solid #5B4636;
+  border-radius: 14rpx;
+  padding: 8rpx 10rpx 8rpx 20rpx;
+}
+
+.note-input {
+  flex: 1;
+  height: 62rpx;
+  font-size: 25rpx;
+  color: #3D2E24;
+}
+
+.note-save-btn {
+  height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: 10rpx;
+  background: #67B458;
+  border: 3rpx solid #5B4636;
+  box-shadow: inset 0 -4rpx 0 #4C9140;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

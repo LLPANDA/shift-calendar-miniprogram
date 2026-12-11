@@ -1,0 +1,19 @@
+<view class="tabbar-outer">
+  <view class="tabbar-bar">
+    <view
+      wx:for="{{list}}"
+      wx:key="key"
+      class="tab-item {{selected === index ? 'is-active' : ''}}"
+      data-path="{{item.pagePath}}"
+      data-index="{{index}}"
+      bindtap="onSwitchTab"
+    >
+      <image
+        class="tab-pixel-ico"
+        src="{{item.key === 'calendar' ? '/assets/pixel-tab-calendar.png' : item.key === 'insights' ? '/assets/pixel-tab-insights.png' : '/assets/pixel-tab-profile.png'}}"
+        mode="aspectFit"
+      />
+      <text class="tab-label">{{item.text}}</text>
+    </view>
+  </view>
+</view>

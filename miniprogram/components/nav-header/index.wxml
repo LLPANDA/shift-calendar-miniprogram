@@ -1,0 +1,15 @@
+<view class="nav-wrapper">
+  <view class="nav-fixed" style="padding-top: {{statusBarHeight}}px;">
+    <image class="nav-meadow-bg" src="/assets/pixel-meadow.png" mode="aspectFill" />
+    <view class="nav-bar" style="height: {{navBarHeight}}px; padding-right: {{rightSpace}}px;">
+      <view class="nav-title-pill">
+        <text class="nav-title">{{title}}</text>
+        <text wx:if="{{subtitle}}" class="nav-subtitle">{{subtitle}}</text>
+      </view>
+      <view class="nav-extra">
+        <slot></slot>
+      </view>
+    </view>
+  </view>
+  <view style="height: {{statusBarHeight + navBarHeight + 8}}px;"></view>
+</view>

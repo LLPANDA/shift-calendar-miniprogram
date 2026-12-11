@@ -1,0 +1,101 @@
+.poster-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(47, 53, 59, 0.45);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36rpx;
+}
+
+.poster-dialog {
+  width: 100%;
+  max-height: 88vh;
+  background: #FCFBF8;
+  border-radius: 40rpx;
+  padding: 28rpx 28rpx 32rpx;
+  box-shadow: 0 20rpx 60rpx rgba(47, 53, 59, 0.2);
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.poster-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2F353B;
+}
+
+.poster-stage {
+  flex: 1;
+  min-height: 460rpx;
+  max-height: 62vh;
+  border-radius: 24rpx;
+  overflow: hidden;
+  background: #F2EEE7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poster-preview-scroll {
+  width: 100%;
+  max-height: 62vh;
+}
+
+.poster-img {
+  width: 100%;
+  display: block;
+  border-radius: 20rpx;
+}
+
+.poster-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 80rpx 0;
+}
+
+.loading-emoji {
+  font-size: 52rpx;
+}
+
+.loading-txt {
+  font-size: 26rpx;
+  color: #7D8790;
+}
+
+.poster-actions {
+  margin-top: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.save-btn {
+  width: 100%;
+}
+
+.poster-tip {
+  font-size: 22rpx;
+  color: #939CA4;
+}
+
+.hidden-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  pointer-events: none;
+}

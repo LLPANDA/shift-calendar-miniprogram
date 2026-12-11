@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/calendar/index",
+    "pages/insights/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTitleText": "排班日历",
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#CFE8EE",
+    "backgroundColor": "#FDF7EB",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#9BA3AA",
+    "selectedColor": "#53A887",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/calendar/index",
+        "text": "日历"
+      },
+      {
+        "pagePath": "pages/insights/index",
+        "text": "共休与统计"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

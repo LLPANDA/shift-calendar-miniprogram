@@ -1,0 +1,119 @@
+.ym-panel {
+  padding-bottom: calc(44rpx + env(safe-area-inset-bottom));
+}
+
+.ym-head-right {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.ym-today-btn {
+  height: 54rpx;
+  padding: 0 20rpx;
+  border-radius: 12rpx;
+  background: #FFEAE3;
+  color: #B94833;
+  border: 3rpx solid #5B4636;
+  box-shadow: inset 0 -4rpx 0 #F5C3B3;
+  font-size: 23rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.year-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFDF8;
+  border: 3rpx solid #5B4636;
+  border-radius: 14rpx;
+  box-shadow: 4rpx 4rpx 0 #DFCEB4;
+  padding: 14rpx 18rpx;
+  margin-bottom: 18rpx;
+}
+
+.year-step-btn {
+  padding: 10rpx 20rpx;
+  border-radius: 10rpx;
+  background: #F5EBD8;
+  border: 3rpx solid #5B4636;
+  box-shadow: inset 0 -4rpx 0 #DFCEB4;
+  color: #3D2E24;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.year-current {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #3D2E24;
+}
+
+.quick-year-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.quick-year-pill {
+  height: 60rpx;
+  border-radius: 12rpx;
+  background: #FFFDF8;
+  border: 3rpx solid #5B4636;
+  color: #5B4636;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-year-pill.is-active {
+  background: #67B458;
+  color: #FFFFFF;
+  box-shadow: inset 0 -4rpx 0 #4C9140;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+}
+
+.month-item {
+  height: 88rpx;
+  border-radius: 14rpx;
+  background: #FFFDF8;
+  border: 3rpx solid #5B4636;
+  box-shadow: 3rpx 3rpx 0 #DFCEB4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.month-item.is-today-m {
+  border-color: #54A85B;
+  background: #EEF8E8;
+}
+
+.month-item.is-selected {
+  background: #67B458;
+  color: #FFFFFF;
+  box-shadow: inset 0 -5rpx 0 #4C9140, 3rpx 3rpx 0 #DFCEB4;
+}
+
+.month-item-num {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.month-now-dot {
+  font-size: 18rpx;
+  opacity: 0.8;
+}

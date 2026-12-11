@@ -1,0 +1,44 @@
+<view wx:if="{{visible}}" class="sheet-mask" bindtap="onClose">
+  <view class="sheet-panel ym-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">快速切换年月</text>
+      <view class="ym-head-right">
+        <view class="ym-today-btn" bindtap="onJumpToday">回到今月</view>
+        <view class="sheet-close" bindtap="onClose">✕</view>
+      </view>
+    </view>
+
+    <!-- 年份切换条 -->
+    <view class="year-stepper">
+      <view class="year-step-btn" data-delta="-1" bindtap="onStepYear">« 上一年</view>
+      <text class="year-current">{{draftYear}} 年</text>
+      <view class="year-step-btn" data-delta="1" bindtap="onStepYear">下一年 »</view>
+    </view>
+
+    <!-- 快捷年份胶囊 -->
+    <view class="quick-year-row">
+      <view
+        wx:for="{{quickYears}}"
+        wx:key="*this"
+        class="quick-year-pill {{draftYear === item ? 'is-active' : ''}}"
+        data-year="{{item}}"
+        bindtap="onPickQuickYear"
+      >{{item}}年</view>
+    </view>
+
+    <!-- 12个月 4x3 宫格 -->
+    <view class="month-grid">
+      <view
+        wx:for="{{months}}"
+        wx:key="*this"
+        class="month-item {{draftYear === year && item === month ? 'is-selected' : ''}} {{draftYear === todayYear && item === todayMonth ? 'is-today-m' : ''}}"
+        data-month="{{item}}"
+        bindtap="onPickMonth"
+      >
+        <text class="month-item-num">{{item}}月</text>
+        <text wx:if="{{draftYear === todayYear && item === todayMonth}}" class="month-now-dot">今月</text>
+      </view>
+    </view>
+  </view>
+</view>

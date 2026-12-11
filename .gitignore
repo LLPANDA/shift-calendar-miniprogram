@@ -1,0 +1,14 @@
+# Dependencies & build artifacts
+node_modules/
+miniprogram_npm/
+dist/
+
+# WeChat DevTools private config
+project.private.config.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

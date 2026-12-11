@@ -1,0 +1,267 @@
+<view class="cal-page">
+  <!-- 顶部星露谷像素草地松林天幕 -->
+  <view class="pixel-meadow-header" style="padding-top: {{statusBarHeight + navBarHeight}}px;">
+    <image class="meadow-bg-img" src="/assets/pixel-meadow.png" mode="aspectFill" />
+
+    <view class="meadow-controls">
+      <view class="ym-group">
+        <view class="px-arrow-btn" bindtap="onPrevMonth">‹</view>
+        <view class="px-ym-pill" bindtap="onOpenYearMonthModal">
+          <text class="px-ym-text">{{year}}年{{month}}月</text>
+          <text class="px-ym-caret">▾</text>
+        </view>
+        <view class="px-arrow-btn" bindtap="onNextMonth">›</view>
+        <view wx:if="{{!isTodayVisible}}" class="px-today-btn" bindtap="onBackToToday">今</view>
+      </view>
+
+      <view class="tool-group">
+        <view class="px-tool-btn" bindtap="onOpenCycleModal">周期</view>
+        <view class="px-tool-btn" bindtap="onOpenMonthlyPoster">班表图</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <view class="cal-body">
+    <!-- 星露谷复古像素主日历卡 -->
+    <view class="pixel-cal-card">
+      <!-- 卡片独立顶部工具行：左侧当日详情入口 + 右侧像素编辑按钮（与 周一~周日 完全分离无遮挡） -->
+      <view class="card-top-bar">
+        <view wx:if="{{selectedDay}}" class="day-mini-trigger" bindtap="onOpenDetailModal">
+          <text class="mini-date">{{selectedDay.titleText}} {{selectedDay.weekdayText}}</text>
+          <text class="mini-arrow">详情 ›</text>
+        </view>
+        <view wx:else></view>
+
+        <view
+          class="px-edit-btn {{paintMode ? 'is-done' : ''}}"
+          bindtap="onTogglePaintMode"
+        >
+          <image wx:if="{{!paintMode}}" class="px-pencil-img" src="/assets/pixel-pencil.png" mode="aspectFit" />
+          <text class="px-edit-txt">{{paintMode ? '✓ 完成' : '编辑'}}</text>
+        </view>
+      </view>
+
+      <!-- 内嵌暖像素网格框 -->
+      <view class="pixel-grid-frame">
+        <!-- 顶部完整 周一 ~ 周日 清晰标识 -->
+        <view class="weekday-row">
+          <view
+            wx:for="{{weekdays}}"
+            wx:key="*this"
+            class="weekday-cell {{(weekStartsOn === 1 && index >= 5) || (weekStartsOn === 0 && (index === 0 || index === 6)) ? 'is-weekend' : ''}}"
+          >
+            {{item}}
+          </view>
+        </view>
+
+        <!-- 7 列像素日历网格 -->
+        <view
+          class="days-grid"
+          bindtouchstart="onGridTouchStart"
+          bindtouchend="onGridTouchEnd"
+        >
+          <view
+            wx:for="{{cells}}"
+            wx:key="date"
+            class="day-cell {{!item.isCurrentMonth ? 'is-other' : ''}} {{item.isWeekend ? 'is-weekend-cell' : ''}} {{item.date === selectedDate ? 'is-selected' : ''}}"
+            data-date="{{item.date}}"
+            data-current="{{item.isCurrentMonth}}"
+            bindtap="onTapCell"
+          >
+            <!-- RPG 复古绿色四角选中框 -->
+            <block wx:if="{{item.date === selectedDate}}">
+              <view class="rpg-corner c-tl"></view>
+              <view class="rpg-corner c-tr"></view>
+              <view class="rpg-corner c-bl"></view>
+              <view class="rpg-corner c-br"></view>
+            </block>
+
+            <!-- 国家法定假日（绯红像素「休」） / 调休（石板灰「班」） -->
+            <text
+              wx:if="{{item.holidayTag}}"
+              class="holiday-badge {{item.holidayTag === '休' ? 'is-rest' : 'is-work'}}"
+            >{{item.holidayTag}}</text>
+
+            <!-- 左两位公历数字 + 右竖排双字农历/24节气 -->
+            <view class="cell-top">
+              <text class="day-num {{item.isToday ? 'is-today-num' : item.isWeekend ? 'is-weekend-num' : ''}}">{{item.dayStr}}</text>
+              <view wx:if="{{showLunarInCell || item.isSpecialLunar}}" class="lunar-vertical {{item.isSpecialLunar ? 'is-special' : ''}}">
+                <text class="lunar-ch">{{item.lunarTop}}</text>
+                <text class="lunar-ch">{{item.lunarBottom}}</text>
+              </view>
+            </view>
+
+            <!-- 16-bit 立体实心白字班次大色块 -->
+            <view
+              wx:if="{{item.shift && item.shiftColor}}"
+              class="shift-block"
+              style="background: {{item.shiftColor.bg}}; color: {{item.shiftColor.text}}; box-shadow: inset 0 -4rpx 0 {{item.shiftColor.border}};"
+            >
+              {{item.shift.shortName}}
+            </view>
+            <view wx:elif="{{item.isWeekend && item.isCurrentMonth}}" class="shift-block is-weekend-empty">
+              周末
+            </view>
+            <view wx:else class="shift-block-placeholder"></view>
+
+            <!-- 单日备注像素点 -->
+            <view wx:if="{{item.hasNote}}" class="note-dot"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 编辑态：16-bit 快捷填班画笔栏 -->
+    <view wx:if="{{paintMode}}" class="soft-card paint-card">
+      <view class="paint-head">
+        <text class="section-title">选择画笔后点击日期填班</text>
+        <view class="paint-done-chip" bindtap="onTogglePaintMode">完成</view>
+      </view>
+
+      <view class="brush-grid">
+        <view
+          wx:for="{{shifts}}"
+          wx:key="id"
+          class="brush-pill {{activeBrushShiftId === item.id ? 'is-picked' : ''}}"
+          style="background: {{item.color.bg}}; color: {{item.color.text}}; box-shadow: inset 0 -4rpx 0 {{item.color.border}};"
+          data-id="{{item.id}}"
+          bindtap="onSelectBrush"
+        >
+          <text>{{item.name}}</text>
+        </view>
+
+        <view
+          class="brush-pill is-eraser {{activeBrushShiftId === '__clear__' ? 'is-picked' : ''}}"
+          data-id="__clear__"
+          bindtap="onSelectBrush"
+        >
+          <text>清除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 常态：参考图同款底部「本月统计」像素速览条 -->
+    <view wx:else class="pixel-summary-bar" bindtap="onOpenDetailModal">
+      <text class="sum-prefix">本月统计:</text>
+      <view wx:if="{{monthlyBreakdown.length > 0}}" class="sum-items">
+        <view wx:for="{{monthlyBreakdown}}" wx:key="shiftId" class="sum-item">
+          <text class="sum-tag" style="background: {{item.color.bg}}; color: #FFFFFF;">{{item.shift.shortName}}</text>
+          <text class="sum-val">{{item.days}}天</text>
+        </view>
+      </view>
+      <text wx:else class="sum-empty">点右上角「编辑」或「周期」开始排班</text>
+    </view>
+  </view>
+
+  <!-- 按需弹出的「当日详情与备注/写入日历」像素底部抽屉 -->
+  <view wx:if="{{showDetailModal && selectedDay}}" class="sheet-mask" bindtap="onCloseDetailModal">
+    <view class="sheet-panel detail-sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="detail-top">
+        <view class="detail-date-col">
+          <view class="detail-date-line">
+            <text class="detail-date-main">{{selectedDay.titleText}} {{selectedDay.weekdayText}}</text>
+            <text wx:if="{{selectedDay.isToday}}" class="tag-today">今天</text>
+            <text wx:if="{{selectedDay.holidayTag === '休'}}" class="tag-holiday">法定休</text>
+            <text wx:elif="{{selectedDay.holidayTag === '班'}}" class="tag-workday">调休班</text>
+          </view>
+          <text class="detail-lunar">
+            农历 {{selectedDay.lunarFull}}{{selectedDay.festivalName ? ' · ' + selectedDay.festivalName : ''}}
+          </text>
+        </view>
+
+        <view class="detail-top-right">
+          <view
+            wx:if="{{selectedDay.shift}}"
+            class="calendar-sync-btn"
+            bindtap="onAddToPhoneCalendar"
+          >
+            <text>写入提醒</text>
+          </view>
+          <view class="sheet-close" bindtap="onCloseDetailModal">✕</view>
+        </view>
+      </view>
+
+      <view class="detail-shift-banner">
+        <view wx:if="{{selectedDay.shift && selectedDay.shiftColor}}" class="banner-left">
+          <view
+            class="banner-pill"
+            style="background: {{selectedDay.shiftColor.bg}}; color: {{selectedDay.shiftColor.text}}; box-shadow: inset 0 -4rpx 0 {{selectedDay.shiftColor.border}};"
+          >
+            {{selectedDay.shift.name}}
+          </view>
+          <view class="banner-meta">
+            <text class="banner-time" wx:if="{{selectedDay.shift.startTime}}">
+              {{selectedDay.shift.startTime}} - {{selectedDay.shift.endTime}} · {{selectedDay.shift.workHours}}h
+            </text>
+            <text class="banner-time" wx:else>好好放松，享受休息日</text>
+            <text wx:if="{{selectedDay.sourceLabel}}" class="banner-source">{{selectedDay.sourceLabel}}</text>
+          </view>
+        </view>
+        <view wx:else class="banner-empty">
+          <text>这一天还没有排班，点下方色块快速安排</text>
+        </view>
+      </view>
+
+      <view class="quick-shift-row">
+        <view
+          wx:for="{{shifts}}"
+          wx:key="id"
+          class="quick-chip {{selectedDay.shift && selectedDay.shift.id === item.id ? 'is-current' : ''}}"
+          style="background: {{item.color.bg}}; color: {{item.color.text}}; box-shadow: inset 0 -4rpx 0 {{item.color.border}};"
+          data-id="{{item.id}}"
+          bindtap="onQuickAssignShift"
+        >
+          {{item.name}}
+        </view>
+        <view
+          wx:if="{{selectedDay.shift}}"
+          class="quick-chip is-clear"
+          data-id="__clear__"
+          bindtap="onQuickAssignShift"
+        >
+          清空
+        </view>
+      </view>
+
+      <view class="note-box">
+        <input
+          class="note-input"
+          value="{{noteDraft}}"
+          maxlength="60"
+          placeholder="添加单日备注（如换班说明、约会提醒）..."
+          confirm-type="done"
+          bindinput="onNoteInput"
+          bindconfirm="onSaveNote"
+        />
+        <view class="note-save-btn" bindtap="onSaveNote">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 周期排班弹窗 -->
+  <cycle-modal
+    visible="{{showCycleModal}}"
+    shifts="{{shifts}}"
+    initialStartDate="{{selectedDate}}"
+    bind:close="onCloseCycleModal"
+    bind:confirm="onConfirmCycle"
+  />
+
+  <!-- 高清班表图弹窗 -->
+  <poster-modal
+    visible="{{showPosterModal}}"
+    payload="{{posterPayload}}"
+    bind:close="onClosePosterModal"
+  />
+
+  <!-- 年月快速选择弹窗 -->
+  <year-month-modal
+    visible="{{showYearMonthModal}}"
+    year="{{year}}"
+    month="{{month}}"
+    bind:close="onCloseYearMonthModal"
+    bind:select="onSelectYearMonth"
+  />
+</view>

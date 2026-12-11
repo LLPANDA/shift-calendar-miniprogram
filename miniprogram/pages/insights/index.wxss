@@ -1,0 +1,680 @@
+.top-controls {
+  margin-top: 12rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.segment-bar {
+  background: #EFECE5;
+  border-radius: 999rpx;
+  padding: 6rpx;
+  display: flex;
+}
+
+.segment-item {
+  flex: 1;
+  height: 70rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #79838C;
+  transition: all 0.2s ease;
+}
+
+.segment-item.is-active {
+  background: #FFFFFF;
+  color: #2F353B;
+  font-weight: 600;
+  box-shadow: 0 4rpx 14rpx rgba(95, 86, 76, 0.08);
+}
+
+.mini-month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28rpx;
+}
+
+.mini-arrow {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1rpx solid #EAE3D8;
+  color: #6B747D;
+  font-size: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-month-pill {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EAE3D8;
+}
+
+.mini-month-label {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #2F353B;
+}
+
+.mini-caret {
+  font-size: 22rpx;
+  color: #7D8690;
+}
+
+/* KPI 4宫格 */
+.kpi-grid {
+  margin-top: 22rpx;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.kpi-card {
+  border-radius: 30rpx;
+  padding: 24rpx 26rpx;
+  border: 1rpx solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.kpi-card.is-sky {
+  background: #EDF6FF;
+  border-color: #D2E8FF;
+  color: #356EA8;
+}
+
+.kpi-card.is-mint {
+  background: #EAF8F1;
+  border-color: #CBEEDA;
+  color: #328565;
+}
+
+.kpi-card.is-lavender {
+  background: #F4EFFF;
+  border-color: #E2D6FF;
+  color: #6B4EB0;
+}
+
+.kpi-card.is-apricot {
+  background: #FFF3E5;
+  border-color: #FCE0C0;
+  color: #BD6E2F;
+}
+
+.kpi-label {
+  font-size: 24rpx;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.kpi-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+}
+
+.kpi-val {
+  font-size: 46rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kpi-unit {
+  font-size: 23rpx;
+  opacity: 0.8;
+}
+
+/* 班次分布 */
+.breakdown-card {
+  margin-top: 22rpx;
+}
+
+.stack-bar {
+  height: 22rpx;
+  border-radius: 999rpx;
+  overflow: hidden;
+  display: flex;
+  background: #F2EEE6;
+  margin-bottom: 26rpx;
+}
+
+.stack-seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bd-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.bd-pill {
+  min-width: 68rpx;
+  height: 56rpx;
+  padding: 0 14rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid transparent;
+  font-size: 25rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3rpx;
+}
+
+.bd-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #2F353B;
+}
+
+.bd-sub {
+  font-size: 22rpx;
+  color: #8D969F;
+}
+
+.bd-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3rpx;
+}
+
+.bd-days {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2F353B;
+}
+
+.bd-meta {
+  font-size: 22rpx;
+  color: #8A939C;
+}
+
+/* 海报引导卡 */
+.poster-cta-card {
+  margin-top: 22rpx;
+  background: linear-gradient(135deg, #EBF8F2 0%, #FFF5EE 100%);
+  border: 1rpx solid #DCECE4;
+  border-radius: 32rpx;
+  padding: 26rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.cta-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.cta-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #2F353B;
+}
+
+.cta-sub {
+  font-size: 22rpx;
+  color: #7D8790;
+}
+
+.cta-btn {
+  padding: 12rpx 28rpx;
+  border-radius: 999rpx;
+  background: #55AC8B;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* 亲友共休区 */
+.partner-strip {
+  margin-top: 20rpx;
+}
+
+.partner-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.partner-chips {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 4rpx 2rpx;
+}
+
+.partner-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 68rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #EAE3D8;
+  font-size: 25rpx;
+  color: #5C656E;
+  flex-shrink: 0;
+}
+
+.partner-chip.is-active {
+  background: #FFF0EC;
+  border-color: #F4A58F;
+  color: #C25941;
+  font-weight: 600;
+}
+
+.partner-chip.is-add {
+  background: #F3EFE8;
+  border-style: dashed;
+  border-color: #D7CFC2;
+  color: #6D767F;
+}
+
+.partner-emoji {
+  font-size: 28rpx;
+}
+
+/* 共休 Hero 卡片 */
+.hero-mutual-card {
+  margin-top: 20rpx;
+  background: linear-gradient(155deg, #FFFFFF 0%, #FFF7F4 55%, #F0FAF5 100%);
+  border: 1rpx solid #F0DFD8;
+  border-radius: 36rpx;
+  padding: 30rpx 28rpx;
+  box-shadow: 0 12rpx 34rpx rgba(215, 140, 120, 0.1);
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.hero-pair {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2F353B;
+}
+
+.hero-source {
+  font-size: 21rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.85);
+  color: #89929B;
+  border: 1rpx solid #ECE4DB;
+}
+
+.hero-main {
+  text-align: center;
+  padding: 16rpx 0 22rpx;
+}
+
+.hero-countdown-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.hero-prefix {
+  font-size: 27rpx;
+  color: #6B747D;
+  font-weight: 500;
+}
+
+.hero-days {
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #E37961;
+  line-height: 1;
+}
+
+.hero-big {
+  display: block;
+  font-size: 46rpx;
+  font-weight: 700;
+  color: #3E9373;
+  margin-bottom: 10rpx;
+}
+
+.hero-big-muted {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #7D8690;
+  margin-bottom: 10rpx;
+}
+
+.hero-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #7C858E;
+}
+
+.hero-metrics {
+  display: flex;
+  justify-content: center;
+  gap: 14rpx;
+  margin-bottom: 24rpx;
+}
+
+.hero-metric-pill {
+  font-size: 22rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid #EFE5DC;
+  color: #5D6670;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14rpx;
+}
+
+.hero-export-btn {
+  flex: 1.3;
+  height: 78rpx;
+  font-size: 26rpx;
+}
+
+.hero-share-btn {
+  flex: 1;
+  height: 78rpx;
+  font-size: 25rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E5DDD2;
+}
+
+/* 共同休息日列表卡片 */
+.mutual-list-card {
+  margin-top: 22rpx;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.mini-tabs {
+  display: flex;
+  background: #F3EFE8;
+  border-radius: 999rpx;
+  padding: 4rpx;
+}
+
+.mini-tab {
+  font-size: 22rpx;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  color: #7D8690;
+}
+
+.mini-tab.is-on {
+  background: #FFFFFF;
+  color: #2F353B;
+  font-weight: 600;
+}
+
+.mutual-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.mutual-row {
+  background: #FAF8F4;
+  border-radius: 24rpx;
+  padding: 20rpx 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.m-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.m-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #5EC29A;
+  flex-shrink: 0;
+}
+
+.m-date-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.m-date-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.m-date {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2F353B;
+}
+
+.m-week {
+  font-size: 24rpx;
+  color: #6B747D;
+}
+
+.m-holiday {
+  font-size: 19rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: #E4F7EE;
+  color: #378B6B;
+  font-weight: 600;
+}
+
+.m-lunar {
+  font-size: 22rpx;
+  color: #8F98A1;
+}
+
+.m-badge {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #E4F7EE;
+  color: #378B6B;
+  font-size: 22rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.m-badge.is-today {
+  background: #FFEBF1;
+  color: #C65678;
+}
+
+.m-badge.is-past {
+  background: #EFECE6;
+  color: #939CA4;
+}
+
+/* 引导卡片 */
+.onboarding-card {
+  margin-top: 22rpx;
+  text-align: center;
+  padding: 48rpx 32rpx;
+}
+
+.ob-emoji {
+  font-size: 56rpx;
+  margin-bottom: 16rpx;
+}
+
+.ob-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2F353B;
+  margin-bottom: 12rpx;
+}
+
+.ob-desc {
+  display: block;
+  font-size: 25rpx;
+  color: #7D8790;
+  line-height: 1.6;
+  margin-bottom: 32rpx;
+}
+
+.ob-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.ob-btn {
+  width: 100%;
+}
+
+/* 添加亲友表单 */
+.partner-form-scroll {
+  max-height: 58vh;
+}
+
+.form-item {
+  margin-bottom: 24rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #5D6670;
+  margin-bottom: 12rpx;
+}
+
+.form-input, .form-picker {
+  height: 82rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E7E0D5;
+  border-radius: 22rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #2F353B;
+}
+
+.form-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-hint {
+  font-size: 24rpx;
+  color: #8F98A1;
+}
+
+.emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.emoji-opt {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #EAE3D8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+}
+
+.emoji-opt.is-picked {
+  background: #FFF0EC;
+  border-color: #F29C85;
+}
+
+.p-preset-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12rpx;
+}
+
+.p-preset-item {
+  background: #FFFFFF;
+  border: 2rpx solid #EAE3D8;
+  border-radius: 22rpx;
+  padding: 18rpx 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.p-preset-item.is-selected {
+  background: #E8F6F0;
+  border-color: #6BC3A1;
+}
+
+.pp-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #2F353B;
+}
+
+.pp-desc {
+  font-size: 21rpx;
+  color: #848D96;
+}
+
+.form-footer {
+  padding-top: 20rpx;
+}

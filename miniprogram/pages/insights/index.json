@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "nav-header": "/components/nav-header/index",
+    "poster-modal": "/components/poster-modal/index",
+    "year-month-modal": "/components/year-month-modal/index"
+  }
+}

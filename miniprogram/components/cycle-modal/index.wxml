@@ -1,0 +1,112 @@
+<view wx:if="{{visible}}" class="sheet-mask" bindtap="onClose">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">周期规律排班</text>
+      <view class="sheet-close" bindtap="onClose">✕</view>
+    </view>
+
+    <scroll-view scroll-y class="modal-scroll">
+      <!-- 快捷预设 -->
+      <view class="field-block">
+        <text class="field-label">快捷周期模板</text>
+        <view class="preset-grid">
+          <view
+            wx:for="{{presets}}"
+            wx:key="id"
+            class="preset-card {{activePresetId === item.id ? 'is-selected' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectPreset"
+          >
+            <text class="preset-name">{{item.name}}</text>
+            <text class="preset-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 周期预览与自由编排 -->
+      <view class="field-block">
+        <view class="field-row">
+          <text class="field-label">当前循环顺序（{{patternSteps.length}}天一循环）</text>
+          <text wx:if="{{patternSteps.length > 0}}" class="link-muted" bindtap="onClearSteps">清空</text>
+        </view>
+        <view class="pattern-box">
+          <view wx:if="{{patternSteps.length === 0}}" class="pattern-empty">
+            点击下方班次胶囊，按顺序组合你的排班周期
+          </view>
+          <view
+            wx:for="{{patternSteps}}"
+            wx:key="stepKey"
+            class="step-chip"
+            style="background: {{item.bg}}; color: {{item.text}}; border-color: {{item.border}};"
+            data-index="{{index}}"
+            bindtap="onRemoveStep"
+          >
+            <text class="step-idx">{{index + 1}}</text>
+            <text class="step-txt">{{item.shortName}}</text>
+          </view>
+        </view>
+        <text class="field-hint">轻点上方序号胶囊可移除该天</text>
+
+        <view class="shift-picker-row">
+          <view
+            wx:for="{{enrichedShifts}}"
+            wx:key="id"
+            class="add-shift-pill"
+            style="background: {{item.color.bg}}; color: {{item.color.text}}; border-color: {{item.color.border}};"
+            data-id="{{item.id}}"
+            bindtap="onAppendShift"
+          >
+            <text>+ {{item.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 名称与日期区间 -->
+      <view class="field-block">
+        <text class="field-label">规则名称</text>
+        <input
+          class="soft-input"
+          value="{{ruleName}}"
+          maxlength="16"
+          placeholder="如：白夜休休"
+          bindinput="onNameInput"
+        />
+      </view>
+
+      <view class="field-block">
+        <text class="field-label">周期第 1 天起始日期</text>
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+          <view class="picker-row">
+            <text class="picker-val">{{startDate}}</text>
+            <text class="picker-arrow">修改 ›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field-block">
+        <text class="field-label">生效时长</text>
+        <view class="duration-row">
+          <view class="dur-pill {{durationMode === '1m' ? 'is-active' : ''}}" data-mode="1m" bindtap="onSelectDuration">1个月</view>
+          <view class="dur-pill {{durationMode === '3m' ? 'is-active' : ''}}" data-mode="3m" bindtap="onSelectDuration">3个月</view>
+          <view class="dur-pill {{durationMode === '6m' ? 'is-active' : ''}}" data-mode="6m" bindtap="onSelectDuration">6个月</view>
+          <view class="dur-pill {{durationMode === 'forever' ? 'is-active' : ''}}" data-mode="forever" bindtap="onSelectDuration">长期持续</view>
+        </view>
+      </view>
+
+      <view class="toggle-row" bindtap="onToggleClearOverrides">
+        <view class="toggle-text">
+          <text class="toggle-title">覆盖区间内原有手动排班</text>
+          <text class="toggle-sub">仅更新班次，单日备注会自动保留</text>
+        </view>
+        <view class="mini-switch {{clearOverrides ? 'is-on' : ''}}">
+          <view class="mini-knob"></view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="modal-footer">
+      <view class="btn-primary" bindtap="onConfirm">一键生成周期班表</view>
+    </view>
+  </view>
+</view>

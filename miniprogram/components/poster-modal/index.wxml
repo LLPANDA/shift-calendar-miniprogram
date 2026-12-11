@@ -1,0 +1,36 @@
+<view wx:if="{{visible}}" class="poster-mask" bindtap="onClose">
+  <view class="poster-dialog" catchtap="noop">
+    <view class="poster-head">
+      <text class="poster-title">精美卡片预览</text>
+      <view class="sheet-close" bindtap="onClose">✕</view>
+    </view>
+
+    <view class="poster-stage">
+      <view wx:if="{{rendering}}" class="poster-loading">
+        <text class="loading-emoji">🎨</text>
+        <text class="loading-txt">正在绘制高清班表卡片...</text>
+      </view>
+
+      <view wx:elif="{{errorMsg}}" class="poster-loading">
+        <text class="loading-txt">{{errorMsg}}</text>
+      </view>
+
+      <scroll-view wx:elif="{{previewUrl}}" scroll-y class="poster-preview-scroll">
+        <image class="poster-img" src="{{previewUrl}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      </scroll-view>
+    </view>
+
+    <view class="poster-actions">
+      <view class="btn-primary save-btn" bindtap="onSaveToAlbum">保存到相册</view>
+      <text class="poster-tip">长按图片也可直接转发给微信好友或朋友圈</text>
+    </view>
+
+    <!-- 离屏高分 2D Canvas -->
+    <canvas
+      type="2d"
+      id="posterCanvas"
+      class="hidden-canvas"
+      style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"
+    ></canvas>
+  </view>
+</view>

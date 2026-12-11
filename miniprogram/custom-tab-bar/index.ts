@@ -18,11 +18,6 @@ Component({
     onSwitchTab(e: WechatMiniprogram.CustomEvent<{}, {}, { path: string; index: number }>) {
       const { path, index } = e.currentTarget.dataset;
       if (index === this.data.selected) return;
-      try {
-        wx.vibrateShort({ type: 'light' });
-      } catch {
-        // Ignore on unsupported simulators
-      }
       wx.switchTab({ url: path });
     },
   },

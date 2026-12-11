@@ -323,11 +323,6 @@ Page({
     if (this.data.paintMode) {
       const brush = this.data.activeBrushShiftId;
       repo.setDayShift(date, brush === '__clear__' ? null : brush);
-      try {
-        wx.vibrateShort({ type: 'light' });
-      } catch {
-        // Ignore
-      }
       this.setData({ selectedDate: date }, () => this.refreshCalendar());
       return;
     }
@@ -367,11 +362,6 @@ Page({
     const date = this.data.selectedDate;
     if (!date) return;
     repo.setDayShift(date, shiftId === '__clear__' ? null : shiftId);
-    try {
-      wx.vibrateShort({ type: 'light' });
-    } catch {
-      // Ignore
-    }
     this.refreshCalendar();
   },
 

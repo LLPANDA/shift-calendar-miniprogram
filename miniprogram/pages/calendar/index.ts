@@ -116,11 +116,6 @@ Page({
         tabBar.setData({ selected: 0, hidden });
       }
     }
-    if (hidden) {
-      wx.hideTabBar({ animation: false, fail() {} });
-    } else {
-      wx.showTabBar({ animation: false, fail() {} });
-    }
   },
 
   onShow() {

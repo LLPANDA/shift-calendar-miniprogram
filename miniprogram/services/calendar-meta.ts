@@ -162,6 +162,68 @@ function formatLunarDay(day: number): string {
   return `${prefix}${suffix}`;
 }
 
+const REMOTE_HOLIDAY_STORAGE_KEY = 'shift_calendar_remote_holidays_v1';
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+let remoteHolidayMap: Record<DateKey, '休' | '班'> = {};
+
+export function hydrateCachedRemoteHolidays(): number {
+  try {
+    if (typeof wx !== 'undefined' && typeof wx.getStorageSync === 'function') {
+      const cached = wx.getStorageSync(REMOTE_HOLIDAY_STORAGE_KEY);
+      if (cached && typeof cached === 'object') {
+        return setRemoteHolidays(cached as Record<DateKey, '休' | '班'>, false);
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return Object.keys(remoteHolidayMap).length;
+}
+
+export function setRemoteHolidays(
+  entries: Record<string, string>,
+  persist = true
+): number {
+  const cleaned: Record<DateKey, '休' | '班'> = {};
+  for (const key of Object.keys(entries || {})) {
+    const val = entries[key];
+    if (DATE_KEY_RE.test(key) && (val === '休' || val === '班')) {
+      cleaned[key] = val;
+    }
+  }
+  remoteHolidayMap = cleaned;
+  if (persist) {
+    try {
+      if (typeof wx !== 'undefined' && typeof wx.setStorageSync === 'function') {
+        wx.setStorageSync(REMOTE_HOLIDAY_STORAGE_KEY, cleaned);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  return Object.keys(cleaned).length;
+}
+
+export function getHolidayCoverageSummary(): {
+  builtInRange: string;
+  extraYears: number[];
+  totalExtraDays: number;
+} {
+  const yearSet = new Set<number>();
+  const keys = Object.keys(remoteHolidayMap);
+  for (const k of keys) {
+    const y = parseInt(k.slice(0, 4), 10);
+    if (!Number.isNaN(y) && y > 2027) {
+      yearSet.add(y);
+    }
+  }
+  return {
+    builtInRange: '2025–2027',
+    extraYears: Array.from(yearSet).sort((a, b) => a - b),
+    totalExtraDays: keys.length,
+  };
+}
+
 export interface LunarDateInfo {
   lunarYear: number;
   lunarMonth: number;
@@ -181,7 +243,7 @@ function pad2(n: number): string {
 
 export function getCalendarMeta(year: number, month: number, day: number): LunarDateInfo {
   const dateKey: DateKey = `${year}-${pad2(month)}-${pad2(day)}`;
-  const holidayTag = HOLIDAY_MAP[dateKey] || '';
+  const holidayTag = remoteHolidayMap[dateKey] || HOLIDAY_MAP[dateKey] || '';
   const solarKey = `${pad2(month)}-${pad2(day)}`;
 
   // 基准日：1900-01-31 为农历 1900 年正月初一

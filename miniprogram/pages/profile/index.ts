@@ -8,6 +8,7 @@ import type {
   ShiftType,
   UserSettings,
 } from '../../models/types';
+import { getHolidayCoverageSummary } from '../../services/calendar-meta';
 import { getCloudSyncService } from '../../services/cloud-sync';
 import type { CloudSyncState } from '../../services/cloud-sync';
 import { getColorById, MACARON_PALETTE } from '../../services/palette';
@@ -64,6 +65,7 @@ Page({
     cloudBadgeText: '仅本地存储',
     cloudBadgeTone: 'muted',
     cloudLastError: '',
+    holidayCoverageDesc: '内置 2025–2027 · 支持云端免发版热更新',
 
     shifts: [] as EnrichedShift[],
     cycleRules: [] as EnrichedRule[],
@@ -164,6 +166,10 @@ Page({
     const partners = repo.getPartners();
     const envId = cloudSync.resolveEnvId(repo);
     const badge = formatSyncBadge(cloudSync.getState(), Boolean(settings.cloudSyncEnabled), envId);
+    const holidayInfo = getHolidayCoverageSummary();
+    const holidayCoverageDesc = holidayInfo.extraYears.length > 0
+      ? `内置 ${holidayInfo.builtInRange} · 云端已扩展 ${holidayInfo.extraYears.join('、')} 年`
+      : `内置 ${holidayInfo.builtInRange} · 支持云端免发版热更新 2028+`;
 
     this.setData(
       {
@@ -175,6 +181,7 @@ Page({
         cloudBadgeText: badge.text,
         cloudBadgeTone: badge.tone,
         cloudLastError: cloudSync.getState().lastError || '',
+        holidayCoverageDesc,
         shifts,
         cycleRules,
         partners,
@@ -311,11 +318,12 @@ Page({
     wx.showModal({
       title: '3 步开通微信云同步',
       content:
-        '1. 在微信开发者工具使用正式 AppID，点顶部「云开发」开通免费环境并复制环境 ID；\n' +
-        '2. 在云开发控制台 → 数据库新建 2 个集合：\n' +
-        '   · user_schedules（权限：仅创建者可读写）\n' +
-        '   · shared_schedules（权限：所有用户可读，仅创建者可写）\n' +
-        '3. 在本页填入环境 ID 并打开开关，即可换机自动同步与亲友云端实时联动！',
+        '1. 在微信开发者工具点顶部「云开发」开通环境并复制环境 ID；\n' +
+        '2. 在「数据库 → 文档型数据库」新建集合：\n' +
+        '   · user_schedules（读取和修改本人数据[PRIVATE]）\n' +
+        '   · shared_schedules（读取全部，修改本人[READONLY]）\n' +
+        '   · holiday_configs（可选，读取全部不可修改[ADMINWRITE]，用于免发版更新 2028+ 节假日）\n' +
+        '3. 在本页填入环境 ID 并打开开关即可！',
       showCancel: false,
       confirmText: '我知道了',
     });

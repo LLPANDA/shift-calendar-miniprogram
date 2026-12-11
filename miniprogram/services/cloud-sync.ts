@@ -1,5 +1,6 @@
 import {
   DEFAULT_CLOUD_ENV_ID,
+  HOLIDAY_CONFIGS_COLLECTION,
   SHARED_SCHEDULES_COLLECTION,
   USER_SCHEDULES_COLLECTION,
 } from '../config/cloud';
@@ -10,6 +11,7 @@ import type {
   ScheduleDatabase,
   ShiftType,
 } from '../models/types';
+import { setRemoteHolidays } from './calendar-meta';
 import { PARTNER_EMOJIS } from './palette';
 import { extractOverridesAndNotes } from './schedule-engine';
 import type { ScheduleRepository } from './schedule-repository';
@@ -200,13 +202,19 @@ class CloudSyncService {
         // 云端更新 -> 同步到本地（保留当前设备的云开关与环境ID）
         repo.applyCloudSnapshot(remoteDoc.payload);
         this.setState({ status: 'synced', envId, lastSyncedAt: Date.now(), lastError: '' });
-        await this.refreshCloudPartners(repo).catch(() => {});
+        await Promise.all([
+          this.refreshCloudPartners(repo).catch(() => {}),
+          this.syncHolidayConfigs(repo).catch(() => {}),
+        ]);
         return { ok: true, direction: 'pulled', message: '已从云端拉取最新排班数据' };
       }
 
       // 本地较新或云端尚无记录 -> 推送到云端
       await this.pushLocalToCloud(repo);
-      await this.refreshCloudPartners(repo).catch(() => {});
+      await Promise.all([
+        this.refreshCloudPartners(repo).catch(() => {}),
+        this.syncHolidayConfigs(repo).catch(() => {}),
+      ]);
       return { ok: true, direction: 'pushed', message: '已自动同步至微信云端' };
     } catch (err: any) {
       const msg = this.formatCloudError(err);
@@ -406,6 +414,32 @@ class CloudSyncService {
     return { updatedCount, totalCloudPartners: cloudPartners.length };
   }
 
+  /**
+   * 拉取云端 holiday_configs 集合中的 2028+ 法定节假日与调休配置并缓存到本地（支持免发版热更新）
+   */
+  async syncHolidayConfigs(repo: ScheduleRepository): Promise<{ ok: boolean; count: number }> {
+    const envId = this.resolveEnvId(repo);
+    const initRes = this.ensureCloudInit(envId);
+    if (!initRes.ok) {
+      return { ok: false, count: 0 };
+    }
+
+    try {
+      const cloudDb = this.getDb(envId);
+      const res = await cloudDb.collection(HOLIDAY_CONFIGS_COLLECTION).limit(20).get();
+      const docs = (res && Array.isArray(res.data) ? res.data : []) as Array<Record<string, any>>;
+      if (docs.length === 0) {
+        return { ok: true, count: 0 };
+      }
+      const merged = extractHolidayMapFromCloudDocs(docs);
+      const count = setRemoteHolidays(merged, true);
+      return { ok: true, count };
+    } catch {
+      // 未创建 holiday_configs 集合或网络异常时静默降级使用内置数据
+      return { ok: false, count: 0 };
+    }
+  }
+
   private formatCloudError(err: any): string {
     const raw = (err && (err.errMsg || err.message)) ? String(err.errMsg || err.message) : '云端请求失败';
     if (raw.includes('collection not exists') || raw.includes('-502005')) {
@@ -419,6 +453,30 @@ class CloudSyncService {
     }
     return raw.length > 48 ? raw.slice(0, 48) + '...' : raw;
   }
+}
+
+const HOLIDAY_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * 兼容两种云端文档格式：
+ * 1) { year: 2028, holidays: { "2028-01-01": "休", ... } }
+ * 2) 直接平铺日期键 { "2028-01-01": "休", ... }
+ */
+export function extractHolidayMapFromCloudDocs(
+  docs: Array<Record<string, any>>
+): Record<DateKey, '休' | '班'> {
+  const merged: Record<DateKey, '休' | '班'> = {};
+  for (const doc of docs || []) {
+    if (!doc || typeof doc !== 'object') continue;
+    const source = doc.holidays && typeof doc.holidays === 'object' ? doc.holidays : doc;
+    for (const key of Object.keys(source)) {
+      const val = source[key];
+      if (HOLIDAY_DATE_RE.test(key) && (val === '休' || val === '班')) {
+        merged[key] = val;
+      }
+    }
+  }
+  return merged;
 }
 
 let singletonCloudSync: CloudSyncService | null = null;

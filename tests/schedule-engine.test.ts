@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { getCalendarMeta } from '../miniprogram/services/calendar-meta.ts';
+import {
+  getCalendarMeta,
+  getHolidayCoverageSummary,
+  setRemoteHolidays,
+} from '../miniprogram/services/calendar-meta.ts';
 import { createDefaultShifts } from '../miniprogram/services/palette.ts';
 import {
   buildMonthGrid,
@@ -14,6 +18,7 @@ import {
 } from '../miniprogram/services/schedule-engine.ts';
 import {
   buildPublicShareSnapshot,
+  extractHolidayMapFromCloudDocs,
   generateShareCode,
   normalizeShareCode,
 } from '../miniprogram/services/cloud-sync.ts';
@@ -260,4 +265,35 @@ test('CloudBase 云同步快照脱敏、回放不循环触发与亲友班次同�
   assert.equal(saveEvents, 0);
   assert.equal(repo.getSettings().userName, '云端更新称呼');
   assert.equal(repo.getSettings().cloudEnvId, 'cloud1-demo-env');
+});
+
+test('云端节假日免发版热更新（2028+ 扩展与格式兼容校验）', () => {
+  const parsed = extractHolidayMapFromCloudDocs([
+    {
+      year: 2028,
+      holidays: {
+        '2028-01-01': '休',
+        '2028-01-02': '休',
+        '2028-01-22': '班',
+        'invalid-key': '休',
+        '2028-01-03': '其他',
+      },
+    },
+    {
+      '2028-10-01': '休',
+    },
+  ]);
+
+  assert.equal(Object.keys(parsed).length, 4);
+  assert.equal(setRemoteHolidays(parsed, false), 4);
+  assert.equal(getCalendarMeta(2028, 1, 1).holidayTag, '休');
+  assert.equal(getCalendarMeta(2028, 1, 22).holidayTag, '班');
+  assert.equal(getCalendarMeta(2028, 10, 1).holidayTag, '休');
+
+  const summary = getHolidayCoverageSummary();
+  assert.deepEqual(summary.extraYears, [2028]);
+  assert.equal(summary.totalExtraDays, 4);
+
+  // 清理测试态远程覆盖
+  setRemoteHolidays({}, false);
 });

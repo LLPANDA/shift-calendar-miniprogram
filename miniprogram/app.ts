@@ -1,3 +1,4 @@
+import { hydrateCachedRemoteHolidays } from './services/calendar-meta';
 import { getCloudSyncService } from './services/cloud-sync';
 import { getScheduleRepository } from './services/schedule-repository';
 
@@ -20,12 +21,17 @@ App<{ globalData: AppGlobalData }>({
 
   onLaunch(options?: { query?: Record<string, string | undefined> }) {
     this.initNavigationMetrics();
+    hydrateCachedRemoteHolidays();
     const repo = getScheduleRepository();
     const cloudSync = getCloudSyncService();
     repo.bootstrap();
     repo.setAfterSaveListener(() => {
       cloudSync.scheduleAutoPush(repo);
     });
+
+    if (cloudSync.resolveEnvId(repo)) {
+      cloudSync.syncHolidayConfigs(repo).catch(() => {});
+    }
 
     if (cloudSync.isReadyToSync(repo)) {
       cloudSync.syncNow(repo).catch(() => {});

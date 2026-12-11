@@ -204,7 +204,7 @@
     <view class="pref-row is-last" bindtap="onToggleHolidayTag">
       <view class="pref-text">
         <text class="pref-label">法定节假日「休 / 班」角标</text>
-        <text class="pref-desc">内置 2025–2027 离线节假日与调休数据</text>
+        <text class="pref-desc">{{holidayCoverageDesc}}</text>
       </view>
       <view class="mini-switch {{settings.showHolidayTag ? 'is-on' : ''}}">
         <view class="mini-knob"></view>

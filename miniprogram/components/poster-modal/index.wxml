@@ -1,8 +1,22 @@
 <view wx:if="{{visible}}" class="poster-mask" bindtap="onClose">
   <view class="poster-dialog" catchtap="noop">
     <view class="poster-head">
-      <text class="poster-title">精美卡片预览</text>
+      <text class="poster-title">{{isMutualPoster ? '共休卡片预览' : '精美卡片预览'}}</text>
       <view class="sheet-close" bindtap="onClose">✕</view>
+    </view>
+
+    <!-- 共休卡片双风格实时切换 -->
+    <view wx:if="{{isMutualPoster}}" class="theme-switcher">
+      <view
+        class="theme-opt {{mutualTheme === 'meadow_calendar' ? 'is-active' : ''}}"
+        data-theme="meadow_calendar"
+        bindtap="onSelectMutualTheme"
+      >🌲 牧场月历版</view>
+      <view
+        class="theme-opt {{mutualTheme === 'pixel_journal' ? 'is-active' : ''}}"
+        data-theme="pixel_journal"
+        bindtap="onSelectMutualTheme"
+      >📒 像素手账版</view>
     </view>
 
     <view class="poster-stage">

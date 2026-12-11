@@ -1,10 +1,21 @@
-import {
+import type {
   CalendarCell,
+  DateKey,
   MonthlyStats,
   MutualRestSummary,
   ShiftType,
 } from '../models/types';
-import { getColorById } from './palette';
+import {
+  addDays,
+  formatDateKey,
+  getDaysInMonth,
+  getTodayKey,
+  getWeekdayIndex,
+  pad2,
+  parseDateKey,
+} from './schedule-engine';
+
+export type MutualPosterTheme = 'meadow_calendar' | 'pixel_journal';
 
 export interface MonthlyPosterPayload {
   kind: 'monthly';
@@ -19,11 +30,14 @@ export interface MonthlyPosterPayload {
 
 export interface MutualRestPosterPayload {
   kind: 'mutual';
+  theme?: MutualPosterTheme;
   ownerName: string;
   partnerName: string;
   partnerEmoji: string;
   year: number;
   month: number;
+  weekStartsOn?: 0 | 1;
+  todayKey?: DateKey;
   summary: MutualRestSummary;
 }
 
@@ -68,17 +82,39 @@ function fillRoundRect(
   }
 }
 
+function getMutualCalendarRowCount(year: number, month: number, weekStartsOn: 0 | 1): number {
+  const firstWeekday = getWeekdayIndex(formatDateKey(year, month, 1));
+  const leadingDays = weekStartsOn === 1 ? (firstWeekday + 6) % 7 : firstWeekday;
+  const daysInMonth = getDaysInMonth(year, month);
+  return leadingDays + daysInMonth > 35 ? 6 : 5;
+}
+
 export function getPosterLogicalSize(payload: PosterPayload): { width: number; height: number } {
   if (payload.kind === 'monthly') {
     const rows = Math.ceil(payload.cells.length / 7);
     const height = rows > 5 ? 1120 : 1020;
     return { width: 750, height };
   }
-  const listCount = Math.min(
-    8,
-    Math.max(3, payload.summary.monthRestDays.length || payload.summary.upcomingRestDays.length)
-  );
-  return { width: 750, height: 500 + listCount * 76 };
+
+  const theme: MutualPosterTheme = payload.theme || 'meadow_calendar';
+  if (theme === 'pixel_journal') {
+    const list = payload.summary.monthRestDays.length > 0
+      ? payload.summary.monthRestDays.slice(0, 8)
+      : payload.summary.upcomingRestDays.slice(0, 8);
+    const cardRows = list.length > 0 ? Math.ceil(list.length / 2) : 1;
+    const height = 430 + cardRows * 168 + 64;
+    return { width: 750, height: Math.max(680, height) };
+  }
+
+  // 方案 A：星露谷牧场月历 + 共休印章
+  const weekStartsOn: 0 | 1 = payload.weekStartsOn === 0 ? 0 : 1;
+  const calRows = getMutualCalendarRowCount(payload.year, payload.month, weekStartsOn);
+  const displayCount = Math.min(9, payload.summary.monthRestDays.length);
+  const chipRows = displayCount > 0 ? Math.ceil(displayCount / 3) : 1;
+  const listCardH = 66 + chipRows * 38 + 18;
+  const calCardH = 50 + calRows * 82 + 24;
+  const height = 316 + calCardH + 22 + listCardH + 64;
+  return { width: 750, height };
 }
 
 /**
@@ -310,130 +346,463 @@ function drawMonthlyPoster(
   ctx.fillText(`排班日历 · 出勤 ${data.stats.workDays} 天 · 休息 ${data.stats.restDays} 天 · 预计 ${data.stats.totalHours}h`, width / 2, height - 22);
 }
 
+function drawPixelHeart(
+  ctx: WechatMiniprogram.CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  px: number,
+  fill: string
+): void {
+  const pattern = [
+    '0110110',
+    '1111111',
+    '1111111',
+    '0111110',
+    '0011100',
+    '0001000',
+  ];
+  const ox = cx - (7 * px) / 2;
+  const oy = cy - (6 * px) / 2;
+  pattern.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] === '1') {
+        ctx.fillStyle = fill;
+        ctx.fillRect(ox + c * px, oy + r * px, px, px);
+      }
+    }
+  });
+  ctx.fillStyle = '#FFD3C8';
+  ctx.fillRect(ox + px, oy + px, px, px);
+}
+
 /**
- * 绘制高颜值「亲友共同休息日」约定卡片海报
+ * 绘制「亲友共同休息日」约定卡片海报（支持方案 A 牧场月历 / 方案 C 像素手账）
  */
 function drawMutualRestPoster(
   ctx: WechatMiniprogram.CanvasRenderingContext2D,
   data: MutualRestPosterPayload
 ): void {
-  const { width, height } = getPosterLogicalSize(data);
+  const theme: MutualPosterTheme = data.theme || 'meadow_calendar';
+  if (theme === 'pixel_journal') {
+    drawMutualPixelJournalPoster(ctx, data);
+  } else {
+    drawMutualMeadowCalendarPoster(ctx, data);
+  }
+}
 
-  // 1. 温柔杏奶底色
-  ctx.fillStyle = '#FAF8F4';
+/**
+ * 方案 A：星露谷牧场月历 + 共休印章
+ */
+function drawMutualMeadowCalendarPoster(
+  ctx: WechatMiniprogram.CanvasRenderingContext2D,
+  data: MutualRestPosterPayload
+): void {
+  const { width, height } = getPosterLogicalSize({ ...data, theme: 'meadow_calendar' });
+  const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+  const weekStartsOn: 0 | 1 = data.weekStartsOn === 0 ? 0 : 1;
+  const todayKey = data.todayKey || getTodayKey();
+
+  // 1. 羊皮纸底色 + 顶部 16-bit 像素晴空松林天幕
+  ctx.fillStyle = '#FDF7EB';
   ctx.fillRect(0, 0, width, height);
 
-  // 装饰柔和光晕
-  ctx.save();
-  ctx.globalAlpha = 0.55;
-  ctx.fillStyle = '#FFEBF1';
-  ctx.beginPath();
-  ctx.arc(640, 110, 150, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#E4F7EE';
-  ctx.beginPath();
-  ctx.arc(100, height - 90, 140, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  ctx.fillStyle = '#CFE8EE'; ctx.fillRect(0, 0, width, 56);
+  ctx.fillStyle = '#DCEEEB'; ctx.fillRect(0, 56, width, 46);
+  ctx.fillStyle = '#E8F2E6'; ctx.fillRect(0, 102, width, 42);
+  ctx.fillStyle = '#A8D08D'; ctx.fillRect(0, 136, width, 24);
+  ctx.fillStyle = '#7BB063'; ctx.fillRect(0, 154, width, 18);
+  ctx.fillStyle = '#5B4636'; ctx.fillRect(0, 172, width, 5);
 
-  // 2. 顶部主题头卡片
-  fillRoundRect(ctx, 40, 44, width - 80, 210, 36, '#FFFFFF', '#F3E3DC', 1.5);
+  const drawCloud = (x: number, y: number, w: number) => {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + 12, y, w - 24, 10);
+    ctx.fillRect(x + 4, y + 10, w - 8, 12);
+    ctx.fillStyle = '#EAF5F2';
+    ctx.fillRect(x, y + 22, w, 8);
+  };
+  drawCloud(52, 20, 96);
+  drawCloud(326, 28, 82);
+  drawCloud(568, 18, 102);
 
-  ctx.fillStyle = '#EE8F78';
-  ctx.font = 'bold 24px -apple-system, "PingFang SC", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.fillText('MUTUAL REST DAYS · 共同休息约定', width / 2, 74);
+  const drawPine = (tx: number, ty: number) => {
+    const tiers = [12, 24, 36, 28, 42, 54];
+    tiers.forEach((w, idx) => {
+      ctx.fillStyle = idx % 2 === 0 ? '#5F965A' : '#4E824B';
+      ctx.fillRect(tx - w / 2, ty + idx * 10, w, 10);
+    });
+    ctx.fillStyle = '#7A543E';
+    ctx.fillRect(tx - 6, ty + 60, 12, 16);
+  };
+  drawPine(44, 98);
+  drawPine(706, 96);
 
-  ctx.fillStyle = '#2F353B';
-  ctx.font = 'bold 42px -apple-system, "PingFang SC", sans-serif';
-  ctx.fillText(
-    `${data.ownerName || '我'}  ♡  ${data.partnerName}`,
-    width / 2,
-    114
-  );
-
-  // 倒计时或汇总胶囊
-  let badgeText = `${data.year}年${data.month}月共休 ${data.summary.monthCount} 天`;
-  if (data.summary.nextRestDay) {
-    badgeText = data.summary.nextRestDay.daysFromToday === 0
-      ? '✨ 今天就是共同休息日，好好享受吧！'
-      : `距下次共休 ${data.summary.nextRestDay.monthDayText} 还有 ${data.summary.nextRestDay.daysFromToday} 天`;
-  }
-  fillRoundRect(ctx, 115, 180, width - 230, 50, 25, '#FFF0EC', '#FDD5CA', 1.5);
-  ctx.fillStyle = '#C75E45';
-  ctx.font = 'bold 23px -apple-system, "PingFang SC", sans-serif';
+  // 2. 顶部双人像素铭牌
+  fillRoundRect(ctx, 132 + 5, 58 + 5, 486, 84, 16, 'rgba(91, 70, 54, 0.22)');
+  fillRoundRect(ctx, 132, 58, 486, 84, 16, '#FFFDF8', '#5B4636', 4);
+  ctx.fillStyle = '#3D2E24';
+  ctx.font = `bold 31px ${fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(badgeText, width / 2, 205);
+  ctx.fillText(
+    `${data.ownerName || '我'}  ♡  ${data.partnerEmoji ? data.partnerEmoji + ' ' : ''}${data.partnerName}`,
+    width / 2,
+    92
+  );
+  ctx.fillStyle = '#7E6A58';
+  ctx.font = `bold 19px ${fontFamily}`;
+  ctx.fillText(`${data.year}年${data.month}月 · 共同休息约定`, width / 2, 124);
 
-  // 3. 共休日期列表卡片
-  const listTitleY = 286;
-  const displayList = data.summary.monthRestDays.length > 0
-    ? data.summary.monthRestDays.slice(0, 8)
-    : data.summary.upcomingRestDays.slice(0, 8);
-  const titleLabel = data.summary.monthRestDays.length > 0
-    ? `${data.year}年${data.month}月 共同休息日（共 ${data.summary.monthCount} 天）`
-    : `近期共同休息日（共 ${data.summary.upcomingCount} 天）`;
+  // 3. 倒计时横幅卡片
+  const banY = 200;
+  fillRoundRect(ctx, 36 + 6, banY + 6, width - 72, 92, 16, '#DFCEB4');
+  fillRoundRect(ctx, 36, banY, width - 72, 92, 16, '#FFF2EC', '#5B4636', 4);
+  drawPixelHeart(ctx, 82, banY + 46, 5, '#EE6E59');
 
-  ctx.fillStyle = '#5D6670';
-  ctx.font = 'bold 26px -apple-system, "PingFang SC", sans-serif';
   ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  ctx.fillText(titleLabel, 50, listTitleY);
+  ctx.textBaseline = 'middle';
+  const next = data.summary.nextRestDay;
+  if (next && next.daysFromToday === 0) {
+    ctx.fillStyle = '#C74936';
+    ctx.font = `bold 29px ${fontFamily}`;
+    ctx.fillText('今天就是共同休息日！', 120, banY + 35);
+    ctx.fillStyle = '#7E6A58';
+    ctx.font = `20px ${fontFamily}`;
+    ctx.fillText(`本月共休 ${data.summary.monthCount} 天 · 未来60天共休 ${data.summary.upcomingCount} 天`, 120, banY + 68);
+  } else if (next) {
+    ctx.fillStyle = '#3D2E24';
+    ctx.font = `bold 26px ${fontFamily}`;
+    ctx.fillText('距离下次共休还有', 120, banY + 35);
+    ctx.fillStyle = '#DE5540';
+    ctx.font = `bold 38px ${fontFamily}`;
+    const numStr = `${next.daysFromToday}`;
+    ctx.fillText(numStr, 336, banY + 34);
+    const numW = ctx.measureText(numStr).width;
+    ctx.fillStyle = '#3D2E24';
+    ctx.font = `bold 26px ${fontFamily}`;
+    ctx.fillText('天', 342 + numW, banY + 35);
+    ctx.fillStyle = '#7E6A58';
+    ctx.font = `20px ${fontFamily}`;
+    ctx.fillText(`下一次：${next.monthDayText} ${next.weekdayText}（${next.lunarText}）`, 120, banY + 68);
+  } else {
+    ctx.fillStyle = '#5B4636';
+    ctx.font = `bold 26px ${fontFamily}`;
+    ctx.fillText('近期暂无重合的休息日', 120, banY + 35);
+    ctx.fillStyle = '#7E6A58';
+    ctx.font = `20px ${fontFamily}`;
+    ctx.fillText('调整彼此排班后会自动标出共同假期', 120, banY + 68);
+  }
 
-  let rowY = listTitleY + 48;
-  if (displayList.length === 0) {
-    fillRoundRect(ctx, 40, rowY, width - 80, 140, 28, '#FFFFFF', '#EBE4DA', 1.5);
-    ctx.fillStyle = '#8C959E';
-    ctx.font = '26px -apple-system, "PingFang SC", sans-serif';
+  fillRoundRect(ctx, width - 184, banY + 20, 128, 52, 12, '#67B458', '#5B4636', 3);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `bold 22px ${fontFamily}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(`共休 ${data.summary.monthCount} 天`, width - 120, banY + 47);
+
+  // 4. 浓缩 7 列像素月历卡（共休日直接盖珊瑚粉「共休♡」红印章）
+  const calRows = getMutualCalendarRowCount(data.year, data.month, weekStartsOn);
+  const cardX = 36;
+  const cardY = 316;
+  const cardW = width - 72;
+  const headerH = 50;
+  const cellH = 82;
+  const cardH = headerH + calRows * cellH + 24;
+
+  fillRoundRect(ctx, cardX + 6, cardY + 6, cardW, cardH, 16, '#DFCEB4');
+  fillRoundRect(ctx, cardX, cardY, cardW, cardH, 16, '#FFFDF8', '#5B4636', 4);
+
+  const gridX = cardX + 14;
+  const colW = (cardW - 28) / 7;
+  const weekdays = weekStartsOn === 1
+    ? ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+    : ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  fillRoundRect(ctx, cardX + 10, cardY + 10, cardW - 20, headerH - 8, 10, '#FAF1E2');
+  ctx.font = `bold 20px ${fontFamily}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  weekdays.forEach((wd, idx) => {
+    const isWk = weekStartsOn === 1 ? idx >= 5 : idx === 0 || idx === 6;
+    const bx = gridX + idx * colW;
+    if (isWk) {
+      fillRoundRect(ctx, bx + 8, cardY + 15, colW - 16, 30, 15, '#EE8567');
+    }
+    ctx.fillStyle = isWk ? '#FFFFFF' : '#5B4636';
+    ctx.fillText(wd, bx + colW / 2, cardY + 30);
+  });
+
+  const mutualDateSet = new Set<string>(data.summary.monthRestDays.map((d) => d.date));
+  const firstDateKey = formatDateKey(data.year, data.month, 1);
+  const firstWeekday = getWeekdayIndex(firstDateKey);
+  const leadingDays = weekStartsOn === 1 ? (firstWeekday + 6) % 7 : firstWeekday;
+  const gridStartKey = addDays(firstDateKey, -leadingDays);
+  const totalCells = calRows * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    const dateKey = addDays(gridStartKey, i);
+    const { year: y, month: m, day: d } = parseDateKey(dateKey);
+    const inMonth = y === data.year && m === data.month;
+    const weekday = getWeekdayIndex(dateKey);
+    const isWk = weekday === 0 || weekday === 6;
+    const isMutual = inMonth && mutualDateSet.has(dateKey);
+    const isToday = dateKey === todayKey;
+
+    const row = Math.floor(i / 7);
+    const col = i % 7;
+    const cx = gridX + col * colW;
+    const cy = cardY + headerH + 8 + row * cellH;
+
+    ctx.save();
+    if (!inMonth) ctx.globalAlpha = 0.28;
+
+    ctx.fillStyle = isMutual ? '#FFF0EB' : isToday ? '#EAF6E4' : isWk ? '#FFF9F3' : '#FFFDF9';
+    ctx.fillRect(cx + 1, cy + 1, colW - 2, cellH - 2);
+    ctx.strokeStyle = isMutual ? '#EE6E59' : '#EFE4D3';
+    ctx.lineWidth = isMutual ? 3 : 1.5;
+    ctx.strokeRect(cx + 2, cy + 2, colW - 4, cellH - 4);
+
+    ctx.fillStyle = isMutual ? '#C94433' : isToday ? '#468F3B' : isWk ? '#D96244' : '#3D2E24';
+    ctx.font = `bold 24px ${fontFamily}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('暂未匹配到共同休息日，快去完善排班吧', width / 2, rowY + 70);
+    ctx.fillText(pad2(d), cx + colW / 2, cy + 24);
+
+    if (isMutual) {
+      fillRoundRect(ctx, cx + 8, cy + 44, colW - 16, 30, 7, '#EE6E59');
+      ctx.fillStyle = '#C94A38';
+      ctx.fillRect(cx + 10, cy + 70, colW - 20, 4);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 17px ${fontFamily}`;
+      ctx.fillText('共休♡', cx + colW / 2, cy + 59);
+    } else if (inMonth) {
+      ctx.fillStyle = isToday ? '#468F3B' : '#B8A895';
+      ctx.font = `bold 16px ${fontFamily}`;
+      ctx.fillText(isToday ? '今天' : isWk ? '周末' : '·', cx + colW / 2, cy + 58);
+    }
+    ctx.restore();
+  }
+
+  // 5. 底部精选共休日期清单卡片
+  const listY = cardY + cardH + 22;
+  const monthList = data.summary.monthRestDays.slice(0, 9);
+  const chipRows = monthList.length > 0 ? Math.ceil(monthList.length / 3) : 1;
+  const listCardH = 66 + chipRows * 38 + 18;
+
+  fillRoundRect(ctx, 36 + 5, listY + 5, width - 72, listCardH, 16, '#DFCEB4');
+  fillRoundRect(ctx, 36, listY, width - 72, listCardH, 16, '#FFFDF8', '#5B4636', 4);
+
+  ctx.fillStyle = '#5B4636';
+  ctx.font = `bold 22px ${fontFamily}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  const moreHint = data.summary.monthRestDays.length > 9 ? `（展示前9天）` : '';
+  ctx.fillText(`本月共休日清单（${data.summary.monthCount}天）${moreHint}`, 58, listY + 18);
+
+  if (monthList.length === 0) {
+    ctx.fillStyle = '#9A8876';
+    ctx.font = `21px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${data.month}月暂未匹配到共同休息日，可切换月份或微调排班`, width / 2, listY + 78);
   } else {
-    displayList.forEach((item) => {
-      fillRoundRect(ctx, 40, rowY, width - 80, 64, 20, '#FFFFFF', '#ECE5DA', 1.2);
-
-      // 左侧薄荷绿小圆点
-      ctx.fillStyle = '#5EC29A';
-      ctx.beginPath();
-      ctx.arc(74, rowY + 32, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 日期与星期
-      ctx.fillStyle = '#2F353B';
-      ctx.font = 'bold 26px -apple-system, "PingFang SC", sans-serif';
+    monthList.forEach((d, idx) => {
+      const c = idx % 3;
+      const r = Math.floor(idx / 3);
+      const px = 58 + c * 214;
+      const py = listY + 56 + r * 38;
+      fillRoundRect(ctx, px, py, 200, 30, 8, '#FAF1E2', '#DECDB5', 1.5);
+      ctx.fillStyle = '#EE6E59';
+      ctx.fillRect(px + 9, py + 10, 10, 10);
+      ctx.fillStyle = '#3D2E24';
+      ctx.font = `bold 17px ${fontFamily}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${item.monthDayText}  ${item.weekdayText}`, 98, rowY + 33);
+      ctx.fillText(`${d.monthDayText} ${d.weekdayText}`, px + 26, py + 16);
+    });
+  }
 
-      // 农历小标签
-      ctx.fillStyle = '#8C959E';
-      ctx.font = '22px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText(item.lunarText, 330, rowY + 33);
+  // 6. 底部署名
+  ctx.fillStyle = '#9A8876';
+  ctx.font = `20px ${fontFamily}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('排班日历 · 把共同的假期留给重要的人', width / 2, height - 22);
+}
 
-      // 右侧距离徽标
-      const rightTag = item.daysFromToday === 0
+/**
+ * 方案 C：治愈像素手账 · 日历撕页墙
+ */
+function drawMutualPixelJournalPoster(
+  ctx: WechatMiniprogram.CanvasRenderingContext2D,
+  data: MutualRestPosterPayload
+): void {
+  const { width, height } = getPosterLogicalSize({ ...data, theme: 'pixel_journal' });
+  const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+
+  // 1. 暖木桌面底色 + 活页手账本主体
+  ctx.fillStyle = '#F6ECDA';
+  ctx.fillRect(0, 0, width, height);
+
+  const bx = 36;
+  const by = 52;
+  const bw = width - 72;
+  const bh = height - 108;
+
+  fillRoundRect(ctx, bx + 7, by + 7, bw, bh, 20, '#D7C2A3');
+  fillRoundRect(ctx, bx, by, bw, bh, 20, '#FFFDF8', '#5B4636', 4.5);
+
+  // 方格手账底纹
+  ctx.strokeStyle = 'rgba(222, 205, 181, 0.38)';
+  ctx.lineWidth = 1;
+  for (let gx = bx + 28; gx < bx + bw; gx += 28) {
+    ctx.beginPath();
+    ctx.moveTo(gx, by + 32);
+    ctx.lineTo(gx, by + bh - 12);
+    ctx.stroke();
+  }
+  for (let gy = by + 36; gy < by + bh; gy += 28) {
+    ctx.beginPath();
+    ctx.moveTo(bx + 12, gy);
+    ctx.lineTo(bx + bw - 12, gy);
+    ctx.stroke();
+  }
+
+  // 顶部 8 枚金色活页环
+  for (let i = 0; i < 8; i++) {
+    const rx = bx + 60 + i * 80;
+    ctx.fillStyle = '#DFCEB4';
+    ctx.beginPath();
+    ctx.arc(rx, by + 26, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#5B4636';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    fillRoundRect(ctx, rx - 6, by - 22, 12, 48, 6, '#F5BA54', '#5B4636', 3);
+  }
+
+  // 2. 蜜桃色和纸胶带标题栏
+  fillRoundRect(ctx, 92, by + 64, width - 184, 62, 12, '#FFE6D8', '#5B4636', 3.5);
+  ctx.fillStyle = '#3D2E24';
+  ctx.font = `bold 30px ${fontFamily}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(
+    `${data.ownerName || '我'} ♡ ${data.partnerEmoji ? data.partnerEmoji + ' ' : ''}${data.partnerName} 的共休手账`,
+    width / 2,
+    by + 95
+  );
+
+  // 3. 薄荷绿便签倒计时条
+  fillRoundRect(ctx, bx + 30, by + 148, bw - 60, 100, 16, '#E9F6E4', '#5B4636', 3.5);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const next = data.summary.nextRestDay;
+  if (next && next.daysFromToday === 0) {
+    ctx.fillStyle = '#3D7B32';
+    ctx.font = `bold 30px ${fontFamily}`;
+    ctx.fillText('✨ 今天一起休！快出发吧', bx + 52, by + 184);
+    ctx.fillStyle = '#5B4636';
+    ctx.font = `bold 19px ${fontFamily}`;
+    ctx.fillText(`${data.year}年${data.month}月共休 ${data.summary.monthCount} 天 · 未来60天共休 ${data.summary.upcomingCount} 天`, bx + 52, by + 222);
+  } else if (next) {
+    ctx.fillStyle = '#3D2E24';
+    ctx.font = `bold 27px ${fontFamily}`;
+    ctx.fillText(`距下次共休还有 ${next.daysFromToday} 天`, bx + 52, by + 184);
+    ctx.fillStyle = '#5E7A56';
+    ctx.font = `bold 19px ${fontFamily}`;
+    ctx.fillText(`约定日：${next.monthDayText} ${next.weekdayText} · 未来60天共休 ${data.summary.upcomingCount} 天`, bx + 52, by + 222);
+  } else {
+    ctx.fillStyle = '#5B4636';
+    ctx.font = `bold 26px ${fontFamily}`;
+    ctx.fillText('近期暂无共同休息日', bx + 52, by + 184);
+    ctx.fillStyle = '#7E6A58';
+    ctx.font = `19px ${fontFamily}`;
+    ctx.fillText('完善双方排班后，系统会自动贴满共休便签', bx + 52, by + 222);
+  }
+
+  // 右侧天数小方块
+  fillRoundRect(ctx, bx + bw - 172, by + 170, 120, 56, 12, '#FFFDF8', '#5B4636', 3);
+  ctx.fillStyle = '#DE5540';
+  ctx.font = `bold 27px ${fontFamily}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(`${data.summary.monthCount} 天`, bx + bw - 112, by + 191);
+  ctx.fillStyle = '#7E6A58';
+  ctx.font = `bold 15px ${fontFamily}`;
+  ctx.fillText(`${data.month}月共休`, bx + bw - 112, by + 215);
+
+  // 4. 2 列彩色撕页日历便签墙
+  const useMonthList = data.summary.monthRestDays.length > 0;
+  const displayList = useMonthList
+    ? data.summary.monthRestDays.slice(0, 8)
+    : data.summary.upcomingRestDays.slice(0, 8);
+  const gridTop = by + 272;
+  const cardW = (bw - 84) / 2;
+  const cardH = 148;
+  const headerColors = ['#EE8567', '#67B458', '#5AA3D0', '#E8A848', '#A280D8', '#E5798E'];
+
+  if (displayList.length === 0) {
+    fillRoundRect(ctx, bx + 30, gridTop, bw - 60, 148, 16, '#FFFDF8', '#DECDB5', 3);
+    ctx.fillStyle = '#8C7764';
+    ctx.font = `24px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('暂未匹配到共同休息日，快去完善排班吧', width / 2, gridTop + 74);
+  } else {
+    displayList.forEach((item, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cx = bx + 30 + col * (cardW + 24);
+      const cy = gridTop + row * (cardH + 20);
+      const hdrColor = headerColors[idx % headerColors.length];
+      const { month: itemMonth, day: itemDay } = parseDateKey(item.date);
+
+      fillRoundRect(ctx, cx + 5, cy + 5, cardW, cardH, 14, '#E2D2B8');
+      fillRoundRect(ctx, cx, cy, cardW, cardH, 14, '#FFFDF8', '#5B4636', 3.5);
+
+      ctx.save();
+      drawRoundRect(ctx, cx + 1.5, cy + 1.5, cardW - 3, 40, 11);
+      ctx.clip();
+      ctx.fillStyle = hdrColor;
+      ctx.fillRect(cx, cy, cardW, 42);
+      ctx.restore();
+      ctx.fillStyle = '#5B4636';
+      ctx.fillRect(cx, cy + 40, cardW, 3);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 19px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${itemMonth}月 · ${item.weekdayText}`, cx + 16, cy + 21);
+
+      const tagTxt = item.daysFromToday === 0
         ? '今天'
         : item.daysFromToday > 0
           ? `${item.daysFromToday}天后`
           : '已过';
-      const tagBg = item.daysFromToday === 0 ? '#FFEBF1' : '#E4F7EE';
-      const tagText = item.daysFromToday === 0 ? '#C65678' : '#378B6B';
-      fillRoundRect(ctx, width - 178, rowY + 14, 118, 36, 18, tagBg);
-      ctx.fillStyle = tagText;
-      ctx.font = 'bold 21px -apple-system, "PingFang SC", sans-serif';
+      fillRoundRect(ctx, cx + cardW - 82, cy + 8, 70, 24, 6, 'rgba(255, 255, 255, 0.28)');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 15px ${fontFamily}`;
       ctx.textAlign = 'center';
-      ctx.fillText(rightTag, width - 119, rowY + 33);
+      ctx.fillText(tagTxt, cx + cardW - 47, cy + 20);
 
-      rowY += 76;
+      // 大号日期数字
+      ctx.fillStyle = '#3D2E24';
+      ctx.font = `bold 48px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(pad2(itemDay), cx + 20, cy + 94);
+
+      ctx.fillStyle = '#7E6A58';
+      ctx.font = `bold 20px ${fontFamily}`;
+      ctx.fillText(`农历 ${item.lunarText}`, cx + 98, cy + 82);
+      ctx.fillStyle = item.holidayTag === '休' ? '#D64538' : '#9A8876';
+      ctx.font = `bold 17px ${fontFamily}`;
+      ctx.fillText(item.holidayTag === '休' ? '法定节假日 · 休' : '双方共同休息日', cx + 98, cy + 112);
     });
   }
 
-  // 4. 底部署名
-  ctx.fillStyle = '#A6AEB6';
-  ctx.font = '21px -apple-system, "PingFang SC", sans-serif';
+  // 5. 底部署名
+  ctx.fillStyle = '#7E6A58';
+  ctx.font = `bold 19px ${fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('排班日历 · 把共同的假期留给重要的人', width / 2, height - 28);
+  ctx.fillText('✎ 记下每一个重合的假期，见面永远是最好的礼物 · 排班日历', width / 2, height - 22);
 }

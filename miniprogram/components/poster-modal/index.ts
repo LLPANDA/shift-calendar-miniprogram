@@ -1,8 +1,8 @@
 import {
   getPosterLogicalSize,
-  PosterPayload,
   renderPosterToCanvas,
 } from '../../services/poster-renderer';
+import type { MutualPosterTheme, PosterPayload } from '../../services/poster-renderer';
 
 Component({
   options: {
@@ -26,6 +26,8 @@ Component({
     previewUrl: '',
     rendering: false,
     errorMsg: '',
+    isMutualPoster: false,
+    mutualTheme: 'meadow_calendar' as MutualPosterTheme,
   },
 
   observers: {
@@ -33,6 +35,36 @@ Component({
       if (!visible || !payload) {
         return;
       }
+      const isMutual = payload.kind === 'mutual';
+      const nextTheme: MutualPosterTheme =
+        isMutual && payload.theme ? payload.theme : this.data.mutualTheme;
+      const effectivePayload: PosterPayload = isMutual
+        ? { ...payload, theme: nextTheme }
+        : payload;
+
+      this.setData({ isMutualPoster: isMutual, mutualTheme: nextTheme });
+      this.startRender(effectivePayload);
+    },
+  },
+
+  methods: {
+    onClose() {
+      this.triggerEvent('close');
+    },
+
+    noop() {},
+
+    onSelectMutualTheme(e: WechatMiniprogram.CustomEvent<{}, {}, { theme: MutualPosterTheme }>) {
+      const theme = e.currentTarget.dataset.theme;
+      if (!theme || theme === this.data.mutualTheme) return;
+      const payload = this.properties.payload as PosterPayload | null;
+      if (!payload || payload.kind !== 'mutual') return;
+
+      this.setData({ mutualTheme: theme });
+      this.startRender({ ...payload, theme });
+    },
+
+    startRender(payload: PosterPayload) {
       const size = getPosterLogicalSize(payload);
       this.setData(
         {
@@ -47,14 +79,6 @@ Component({
         }
       );
     },
-  },
-
-  methods: {
-    onClose() {
-      this.triggerEvent('close');
-    },
-
-    noop() {},
 
     generatePoster(payload: PosterPayload) {
       const size = getPosterLogicalSize(payload);
@@ -75,7 +99,7 @@ Component({
 
           canvas.width = size.width * dpr;
           canvas.height = size.height * dpr;
-          ctx.scale(dpr, dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
           try {
             renderPosterToCanvas(ctx, payload);

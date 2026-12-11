@@ -846,6 +846,7 @@ Page({
   onExportMutualPoster() {
     const { selectedPartner, mutualSummary, year, month, userName } = this.data;
     if (!selectedPartner || !mutualSummary) return;
+    const settings = repo.getSettings();
 
     const payload: PosterPayload = {
       kind: 'mutual',
@@ -854,6 +855,8 @@ Page({
       partnerEmoji: selectedPartner.avatarEmoji,
       year,
       month,
+      weekStartsOn: settings.weekStartsOn,
+      todayKey: getTodayKey(),
       summary: mutualSummary,
     };
 

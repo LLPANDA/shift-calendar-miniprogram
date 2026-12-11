@@ -197,7 +197,7 @@
               wx:for="{{palette}}"
               wx:key="id"
               class="color-chip {{shiftFormColorId === item.id ? 'is-picked' : ''}}"
-              style="background: {{item.bg}}; color: {{item.text}}; border-color: {{shiftFormColorId === item.id ? item.text : item.border}};"
+              style="background: {{item.bg}}; color: {{item.text}}; box-shadow: inset 0 -4rpx 0 {{item.border}};"
               data-id="{{item.id}}"
               bindtap="onPickShiftColor"
             >{{item.name}}</view>

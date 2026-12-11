@@ -19,6 +19,10 @@ interface PatternStep {
 let stepSeq = 0;
 
 Component({
+  options: {
+    styleIsolation: 'apply-shared',
+  },
+
   properties: {
     visible: {
       type: Boolean,

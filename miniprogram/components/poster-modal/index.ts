@@ -5,6 +5,10 @@ import {
 } from '../../services/poster-renderer';
 
 Component({
+  options: {
+    styleIsolation: 'apply-shared',
+  },
+
   properties: {
     visible: {
       type: Boolean,

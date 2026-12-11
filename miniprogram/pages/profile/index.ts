@@ -51,14 +51,30 @@ Page({
     showCycleModal: false,
   },
 
-  onShow() {
+  syncTabBarVisibility(forceVisible = false) {
+    const hidden = forceVisible
+      ? false
+      : !!(this.data.showShiftModal || this.data.showCycleModal);
     if (typeof this.getTabBar === 'function') {
       const tabBar = this.getTabBar();
       if (tabBar) {
-        tabBar.setData({ selected: 2 });
+        tabBar.setData({ selected: 2, hidden });
       }
     }
+    if (hidden) {
+      wx.hideTabBar({ animation: false, fail() {} });
+    } else {
+      wx.showTabBar({ animation: false, fail() {} });
+    }
+  },
+
+  onShow() {
+    this.syncTabBarVisibility();
     this.refreshAll();
+  },
+
+  onHide() {
+    this.syncTabBarVisibility(true);
   },
 
   refreshAll() {
@@ -117,37 +133,43 @@ Page({
   /* ==================== 班次增删改 ==================== */
 
   onOpenNewShift() {
-    this.setData({
-      showShiftModal: true,
-      editingShiftId: '',
-      shiftFormName: '',
-      shiftFormShort: '',
-      shiftFormColorId: MACARON_PALETTE[this.data.shifts.length % MACARON_PALETTE.length].id,
-      shiftFormIsRest: false,
-      shiftFormStart: '09:00',
-      shiftFormEnd: '18:00',
-      shiftFormHours: 9,
-    });
+    this.setData(
+      {
+        showShiftModal: true,
+        editingShiftId: '',
+        shiftFormName: '',
+        shiftFormShort: '',
+        shiftFormColorId: MACARON_PALETTE[this.data.shifts.length % MACARON_PALETTE.length].id,
+        shiftFormIsRest: false,
+        shiftFormStart: '09:00',
+        shiftFormEnd: '18:00',
+        shiftFormHours: 9,
+      },
+      () => this.syncTabBarVisibility()
+    );
   },
 
   onOpenEditShift(e: WechatMiniprogram.CustomEvent<{}, {}, { id: string }>) {
     const target = this.data.shifts.find((s) => s.id === e.currentTarget.dataset.id);
     if (!target) return;
-    this.setData({
-      showShiftModal: true,
-      editingShiftId: target.id,
-      shiftFormName: target.name,
-      shiftFormShort: target.shortName,
-      shiftFormColorId: target.colorId,
-      shiftFormIsRest: target.isRest,
-      shiftFormStart: target.startTime || '08:00',
-      shiftFormEnd: target.endTime || '17:00',
-      shiftFormHours: target.workHours,
-    });
+    this.setData(
+      {
+        showShiftModal: true,
+        editingShiftId: target.id,
+        shiftFormName: target.name,
+        shiftFormShort: target.shortName,
+        shiftFormColorId: target.colorId,
+        shiftFormIsRest: target.isRest,
+        shiftFormStart: target.startTime || '08:00',
+        shiftFormEnd: target.endTime || '17:00',
+        shiftFormHours: target.workHours,
+      },
+      () => this.syncTabBarVisibility()
+    );
   },
 
   onCloseShiftModal() {
-    this.setData({ showShiftModal: false });
+    this.setData({ showShiftModal: false }, () => this.syncTabBarVisibility());
   },
 
   onShiftNameInput(e: WechatMiniprogram.CustomEvent<{ value: string }>) {
@@ -199,7 +221,7 @@ Page({
       endTime: this.data.shiftFormIsRest ? '' : this.data.shiftFormEnd,
       workHours: this.data.shiftFormIsRest ? 0 : this.data.shiftFormHours,
     });
-    this.setData({ showShiftModal: false });
+    this.setData({ showShiftModal: false }, () => this.syncTabBarVisibility());
     this.refreshAll();
     wx.showToast({ title: '班次已保存', icon: 'success' });
   },
@@ -218,7 +240,7 @@ Page({
       success: (res) => {
         if (res.confirm) {
           repo.deleteShift(id);
-          this.setData({ showShiftModal: false });
+          this.setData({ showShiftModal: false }, () => this.syncTabBarVisibility());
           this.refreshAll();
           wx.showToast({ title: '已删除班次', icon: 'success' });
         }
@@ -229,11 +251,11 @@ Page({
   /* ==================== 周期规则管理 ==================== */
 
   onOpenCycleModal() {
-    this.setData({ showCycleModal: true });
+    this.setData({ showCycleModal: true }, () => this.syncTabBarVisibility());
   },
 
   onCloseCycleModal() {
-    this.setData({ showCycleModal: false });
+    this.setData({ showCycleModal: false }, () => this.syncTabBarVisibility());
   },
 
   onConfirmCycle(
@@ -247,7 +269,7 @@ Page({
   ) {
     const { name, startDate, endDate, pattern, clearOverrides } = e.detail;
     repo.addCycleRule({ name, startDate, endDate, pattern }, clearOverrides);
-    this.setData({ showCycleModal: false });
+    this.setData({ showCycleModal: false }, () => this.syncTabBarVisibility());
     this.refreshAll();
     wx.showToast({ title: '已应用周期规则', icon: 'success' });
   },

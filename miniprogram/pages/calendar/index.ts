@@ -101,13 +101,30 @@ Page({
     }
   },
 
-  onShow() {
+  syncTabBarVisibility(forceVisible = false) {
+    const hidden = forceVisible
+      ? false
+      : !!(
+          this.data.showDetailModal ||
+          this.data.showCycleModal ||
+          this.data.showYearMonthModal ||
+          this.data.showPosterModal
+        );
     if (typeof this.getTabBar === 'function') {
       const tabBar = this.getTabBar();
       if (tabBar) {
-        tabBar.setData({ selected: 0 });
+        tabBar.setData({ selected: 0, hidden });
       }
     }
+    if (hidden) {
+      wx.hideTabBar({ animation: false, fail() {} });
+    } else {
+      wx.showTabBar({ animation: false, fail() {} });
+    }
+  },
+
+  onShow() {
+    this.syncTabBarVisibility();
 
     const app = getApp<{ globalData: AppGlobalData }>();
     if (app && app.globalData && app.globalData.pendingSharePayload) {
@@ -117,6 +134,10 @@ Page({
     }
 
     this.refreshCalendar();
+  },
+
+  onHide() {
+    this.syncTabBarVisibility(true);
   },
 
   refreshCalendar() {
@@ -231,11 +252,11 @@ Page({
   },
 
   onOpenYearMonthModal() {
-    this.setData({ showYearMonthModal: true });
+    this.setData({ showYearMonthModal: true }, () => this.syncTabBarVisibility());
   },
 
   onCloseYearMonthModal() {
-    this.setData({ showYearMonthModal: false });
+    this.setData({ showYearMonthModal: false }, () => this.syncTabBarVisibility());
   },
 
   onSelectYearMonth(e: WechatMiniprogram.CustomEvent<{ year: number; month: number; isToday?: boolean }>) {
@@ -249,7 +270,10 @@ Page({
         selectedDate: nextSelected,
         showYearMonthModal: false,
       },
-      () => this.refreshCalendar()
+      () => {
+        this.syncTabBarVisibility();
+        this.refreshCalendar();
+      }
     );
   },
 
@@ -328,7 +352,7 @@ Page({
     }
 
     if (date === this.data.selectedDate) {
-      this.setData({ showDetailModal: true });
+      this.setData({ showDetailModal: true }, () => this.syncTabBarVisibility());
       return;
     }
 
@@ -336,11 +360,11 @@ Page({
   },
 
   onOpenDetailModal() {
-    this.setData({ showDetailModal: true });
+    this.setData({ showDetailModal: true }, () => this.syncTabBarVisibility());
   },
 
   onCloseDetailModal() {
-    this.setData({ showDetailModal: false });
+    this.setData({ showDetailModal: false }, () => this.syncTabBarVisibility());
   },
 
   noop() {},
@@ -436,11 +460,11 @@ Page({
   /* ==================== 周期排班弹窗 ==================== */
 
   onOpenCycleModal() {
-    this.setData({ showCycleModal: true });
+    this.setData({ showCycleModal: true }, () => this.syncTabBarVisibility());
   },
 
   onCloseCycleModal() {
-    this.setData({ showCycleModal: false });
+    this.setData({ showCycleModal: false }, () => this.syncTabBarVisibility());
   },
 
   onConfirmCycle(
@@ -454,7 +478,7 @@ Page({
   ) {
     const { name, startDate, endDate, pattern, clearOverrides } = e.detail;
     repo.addCycleRule({ name, startDate, endDate, pattern }, clearOverrides);
-    this.setData({ showCycleModal: false });
+    this.setData({ showCycleModal: false }, () => this.syncTabBarVisibility());
     this.refreshCalendar();
     wx.showToast({ title: '周期班表已生成', icon: 'success' });
   },
@@ -477,14 +501,17 @@ Page({
       shifts,
       stats,
     };
-    this.setData({
-      posterPayload: payload,
-      showPosterModal: true,
-    });
+    this.setData(
+      {
+        posterPayload: payload,
+        showPosterModal: true,
+      },
+      () => this.syncTabBarVisibility()
+    );
   },
 
   onClosePosterModal() {
-    this.setData({ showPosterModal: false });
+    this.setData({ showPosterModal: false }, () => this.syncTabBarVisibility());
   },
 
   /* ==================== 亲友卡片分享与导入 ==================== */

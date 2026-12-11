@@ -510,7 +510,9 @@
    像素当日详情底部抽屉
    ========================================================================== */
 .detail-sheet {
-  padding-bottom: calc(44rpx + env(safe-area-inset-bottom));
+  max-height: 82vh;
+  overflow-y: auto;
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
 }
 
 .detail-top {

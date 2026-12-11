@@ -7,6 +7,7 @@ interface TabItem {
 Component({
   data: {
     selected: 0,
+    hidden: false,
     list: [
       { pagePath: '/pages/calendar/index', text: '日历', key: 'calendar' },
       { pagePath: '/pages/insights/index', text: '共休与统计', key: 'insights' },

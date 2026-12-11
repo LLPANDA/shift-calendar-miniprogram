@@ -14,11 +14,12 @@
 
 .poster-dialog {
   width: 100%;
-  max-height: 88vh;
-  background: #FCFBF8;
-  border-radius: 40rpx;
-  padding: 28rpx 28rpx 32rpx;
-  box-shadow: 0 20rpx 60rpx rgba(47, 53, 59, 0.2);
+  max-height: 86vh;
+  background: #FDF7EB;
+  border: 5rpx solid #5B4636;
+  border-radius: 22rpx;
+  padding: 26rpx 26rpx 30rpx;
+  box-shadow: 8rpx 8rpx 0 rgba(61, 46, 36, 0.25);
   display: flex;
   flex-direction: column;
 }
@@ -27,22 +28,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20rpx;
+  margin-bottom: 18rpx;
 }
 
 .poster-title {
   font-size: 32rpx;
-  font-weight: 600;
-  color: #2F353B;
+  font-weight: 800;
+  color: #3D2E24;
 }
 
 .poster-stage {
   flex: 1;
-  min-height: 460rpx;
-  max-height: 62vh;
-  border-radius: 24rpx;
+  min-height: 400rpx;
+  max-height: 58vh;
+  border-radius: 14rpx;
+  border: 3rpx solid #DECDB5;
   overflow: hidden;
-  background: #F2EEE7;
+  background: #EFE3CE;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,7 +52,7 @@
 
 .poster-preview-scroll {
   width: 100%;
-  max-height: 62vh;
+  max-height: 58vh;
 }
 
 .poster-img {
@@ -82,6 +84,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12rpx;
+  flex-shrink: 0;
 }
 
 .save-btn {

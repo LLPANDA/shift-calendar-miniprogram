@@ -180,11 +180,11 @@ button::after {
 
 .sheet-panel {
   width: 100%;
-  max-height: 86vh;
+  max-height: 84vh;
   background: #FDF7EB;
   border-radius: 26rpx 26rpx 0 0;
   border-top: 5rpx solid var(--pixel-border);
-  padding: 20rpx 30rpx calc(36rpx + env(safe-area-inset-bottom));
+  padding: 20rpx 30rpx calc(44rpx + env(safe-area-inset-bottom));
   box-shadow: 0 -8rpx 0 rgba(91, 70, 54, 0.16);
   display: flex;
   flex-direction: column;
@@ -196,6 +196,7 @@ button::after {
   border-radius: 6rpx;
   background: #D8C5A8;
   margin: 4rpx auto 22rpx;
+  flex-shrink: 0;
 }
 
 .sheet-header {
@@ -203,6 +204,7 @@ button::after {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24rpx;
+  flex-shrink: 0;
 }
 
 .sheet-title {

@@ -79,14 +79,34 @@ Page({
     }
   },
 
-  onShow() {
+  syncTabBarVisibility(forceVisible = false) {
+    const hidden = forceVisible
+      ? false
+      : !!(
+          this.data.showAddPartnerModal ||
+          this.data.showYearMonthModal ||
+          this.data.showPosterModal
+        );
     if (typeof this.getTabBar === 'function') {
       const tabBar = this.getTabBar();
       if (tabBar) {
-        tabBar.setData({ selected: 1 });
+        tabBar.setData({ selected: 1, hidden });
       }
     }
+    if (hidden) {
+      wx.hideTabBar({ animation: false, fail() {} });
+    } else {
+      wx.showTabBar({ animation: false, fail() {} });
+    }
+  },
+
+  onShow() {
+    this.syncTabBarVisibility();
     this.refreshData();
+  },
+
+  onHide() {
+    this.syncTabBarVisibility(true);
   },
 
   refreshData() {
@@ -161,16 +181,19 @@ Page({
   },
 
   onOpenYearMonthModal() {
-    this.setData({ showYearMonthModal: true });
+    this.setData({ showYearMonthModal: true }, () => this.syncTabBarVisibility());
   },
 
   onCloseYearMonthModal() {
-    this.setData({ showYearMonthModal: false });
+    this.setData({ showYearMonthModal: false }, () => this.syncTabBarVisibility());
   },
 
   onSelectYearMonth(e: WechatMiniprogram.CustomEvent<{ year: number; month: number }>) {
     const { year, month } = e.detail;
-    this.setData({ year, month, showYearMonthModal: false }, () => this.refreshData());
+    this.setData({ year, month, showYearMonthModal: false }, () => {
+      this.syncTabBarVisibility();
+      this.refreshData();
+    });
   },
 
   /* ==================== 亲友切换与列表模式 ==================== */
@@ -191,17 +214,20 @@ Page({
   /* ==================== 手动添加亲友班表 ==================== */
 
   onOpenAddPartner() {
-    this.setData({
-      showAddPartnerModal: true,
-      partnerFormName: '',
-      partnerFormEmoji: PARTNER_EMOJIS[this.data.partners.length % PARTNER_EMOJIS.length],
-      partnerFormPresetId: 'weekend_2',
-      partnerFormStartDate: getTodayKey(),
-    });
+    this.setData(
+      {
+        showAddPartnerModal: true,
+        partnerFormName: '',
+        partnerFormEmoji: PARTNER_EMOJIS[this.data.partners.length % PARTNER_EMOJIS.length],
+        partnerFormPresetId: 'weekend_2',
+        partnerFormStartDate: getTodayKey(),
+      },
+      () => this.syncTabBarVisibility()
+    );
   },
 
   onCloseAddPartner() {
-    this.setData({ showAddPartnerModal: false });
+    this.setData({ showAddPartnerModal: false }, () => this.syncTabBarVisibility());
   },
 
   noop() {},
@@ -284,7 +310,10 @@ Page({
         selectedPartnerId: created.id,
         activeSegment: 'mutual',
       },
-      () => this.refreshData()
+      () => {
+        this.syncTabBarVisibility();
+        this.refreshData();
+      }
     );
     wx.showToast({ title: `已添加「${name}」`, icon: 'success' });
   },
@@ -318,7 +347,7 @@ Page({
       stats,
     };
 
-    this.setData({ posterPayload: payload, showPosterModal: true });
+    this.setData({ posterPayload: payload, showPosterModal: true }, () => this.syncTabBarVisibility());
   },
 
   onExportMutualPoster() {
@@ -335,11 +364,11 @@ Page({
       summary: mutualSummary,
     };
 
-    this.setData({ posterPayload: payload, showPosterModal: true });
+    this.setData({ posterPayload: payload, showPosterModal: true }, () => this.syncTabBarVisibility());
   },
 
   onClosePosterModal() {
-    this.setData({ showPosterModal: false });
+    this.setData({ showPosterModal: false }, () => this.syncTabBarVisibility());
   },
 
   onShareAppMessage() {

@@ -9,7 +9,7 @@ import type {
   PartnerProfile,
   ShiftType,
 } from '../../models/types';
-import { createDefaultShifts, getColorById, PARTNER_EMOJIS } from '../../services/palette';
+import { getColorById, PARTNER_EMOJIS } from '../../services/palette';
 import type { PosterPayload } from '../../services/poster-renderer';
 import {
   addDays,
@@ -423,17 +423,16 @@ Page({
 
   /* ==================== 添加 / 编辑亲友班表（支持自定义周期 + 按日微调） ==================== */
 
-  getPartnerShiftTemplate(): EnrichedPartnerShift[] {
-    const userShifts = repo.getShifts();
-    const base = userShifts.some((s) => s.isRest) ? userShifts : createDefaultShifts();
-    return base.map((s) => ({ ...s, color: getColorById(s.colorId) }));
+  getPartnerShiftTemplate(partner: PartnerProfile | null = null): EnrichedPartnerShift[] {
+    return repo.getPartnerEditableShifts(partner).map((s) => ({
+      ...s,
+      color: getColorById(s.colorId),
+    }));
   },
 
   openPartnerEditor(partner: PartnerProfile | null, initialTab: 'cycle' | 'daily' = 'cycle') {
     const today = getTodayKey();
-    const enrichedShifts: EnrichedPartnerShift[] = partner && partner.shifts && partner.shifts.length > 0
-      ? partner.shifts.map((s) => ({ ...s, color: getColorById(s.colorId) }))
-      : this.getPartnerShiftTemplate();
+    const enrichedShifts: EnrichedPartnerShift[] = this.getPartnerShiftTemplate(partner);
 
     let pattern: string[] = [];
     let startDate: DateKey = today;

@@ -49,6 +49,52 @@ export class ScheduleRepository {
     return this.adapter.driverName;
   }
 
+  private mergePartnerShifts(userShifts: ShiftType[], partner: PartnerProfile | null): ShiftType[] {
+    const sorted = [...userShifts].sort((a, b) => a.sortOrder - b.sortOrder);
+    const result: ShiftType[] = sorted.map((s) => ({ ...s }));
+    const existingIds = new Set(result.map((s) => s.id));
+
+    if (!result.some((s) => s.isRest)) {
+      const fallbackRest = createDefaultShifts().find((s) => s.isRest);
+      if (fallbackRest && !existingIds.has(fallbackRest.id)) {
+        result.push({ ...fallbackRest, sortOrder: result.length });
+        existingIds.add(fallbackRest.id);
+      }
+    }
+
+    if (partner && Array.isArray(partner.shifts)) {
+      const referencedIds = new Set<string>();
+      for (const rule of partner.cycleRules || []) {
+        for (const sid of rule.pattern || []) {
+          if (sid) referencedIds.add(sid);
+        }
+      }
+      for (const sid of Object.values(partner.overrides || {})) {
+        if (sid) referencedIds.add(sid);
+      }
+
+      for (const ps of partner.shifts) {
+        if (!existingIds.has(ps.id) && (partner.source === 'shared' || referencedIds.has(ps.id))) {
+          result.push({ ...ps });
+          existingIds.add(ps.id);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  private syncManualPartnersShifts(db: ScheduleDatabase): void {
+    if (!Array.isArray(db.partners) || db.partners.length === 0) return;
+    db.partners = db.partners.map((partner) => {
+      if (partner.source !== 'manual') return partner;
+      return {
+        ...partner,
+        shifts: this.mergePartnerShifts(db.shifts, partner),
+      };
+    });
+  }
+
   bootstrap(): ScheduleDatabase {
     const existing = this.adapter.get<ScheduleDatabase>(STORAGE_KEY);
     if (existing && Array.isArray(existing.shifts) && existing.shifts.length > 0) {
@@ -65,6 +111,7 @@ export class ScheduleRepository {
         cycleRules: existing.cycleRules || [],
         partners: existing.partners || [],
       };
+      this.syncManualPartnersShifts(this.cache);
       return this.cache;
     }
 
@@ -92,6 +139,10 @@ export class ScheduleRepository {
     return [...this.getDatabase().shifts].sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
+  getPartnerEditableShifts(partner: PartnerProfile | null): ShiftType[] {
+    return this.mergePartnerShifts(this.getShifts(), partner);
+  }
+
   upsertShift(input: Omit<ShiftType, 'id' | 'sortOrder' | 'workHours'> & { id?: string; workHours?: number }): ShiftType {
     const db = this.getDatabase();
     const computedHours = input.workHours !== undefined
@@ -112,6 +163,7 @@ export class ScheduleRepository {
           isRest: input.isRest,
         };
         db.shifts[idx] = updated;
+        this.syncManualPartnersShifts(db);
         this.save(db);
         return updated;
       }
@@ -129,6 +181,7 @@ export class ScheduleRepository {
       sortOrder: db.shifts.length,
     };
     db.shifts.push(created);
+    this.syncManualPartnersShifts(db);
     this.save(db);
     return created;
   }
@@ -147,6 +200,7 @@ export class ScheduleRepository {
       ...rule,
       pattern: rule.pattern.map((id) => (id === shiftId ? '' : id)),
     }));
+    this.syncManualPartnersShifts(db);
     this.save(db);
     return true;
   }

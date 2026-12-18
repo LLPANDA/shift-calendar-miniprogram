@@ -49,9 +49,23 @@ test('离线农历与法定节假日准确性校验（2025-2027）', () => {
   const adjustedWork2026 = getCalendarMeta(2026, 10, 10);
   assert.equal(adjustedWork2026.holidayTag, '班');
 
+  // 2027 国务院官方放假调休校验（国办发明电〔2026〕10号）
   const cny2027 = getCalendarMeta(2027, 2, 6);
   assert.equal(cny2027.fullText, '正月初一');
   assert.equal(cny2027.festivalName, '春节');
+  assert.equal(cny2027.holidayTag, '休');
+  assert.equal(getCalendarMeta(2027, 1, 31).holidayTag, '班');
+  assert.equal(getCalendarMeta(2027, 2, 5).holidayTag, '休');
+  assert.equal(getCalendarMeta(2027, 2, 12).holidayTag, '休');
+  assert.equal(getCalendarMeta(2027, 2, 13).holidayTag, '休');
+  assert.equal(getCalendarMeta(2027, 2, 14).holidayTag, '班');
+  assert.equal(getCalendarMeta(2027, 5, 8).holidayTag, '班');
+  assert.equal(getCalendarMeta(2027, 6, 9).holidayTag, '休');
+  assert.equal(getCalendarMeta(2027, 6, 10).holidayTag, '');
+  assert.equal(getCalendarMeta(2027, 9, 15).holidayTag, '休');
+  assert.equal(getCalendarMeta(2027, 9, 16).holidayTag, '');
+  assert.equal(getCalendarMeta(2027, 9, 26).holidayTag, '班');
+  assert.equal(getCalendarMeta(2027, 10, 9).holidayTag, '班');
 });
 
 test('单班工时计算（含跨夜班与休息日）', () => {
